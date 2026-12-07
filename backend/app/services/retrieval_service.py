@@ -1,5 +1,7 @@
 
 import json
+import math
+from collections import Counter
 import re
 from pathlib import Path
 
@@ -154,18 +156,39 @@ def meaningful_tokens(text):
 
 
 
-def keyword_score(query, text):
-    """Score meaningful query-word overlap."""
+def build_idf_weights(chunks):
+    """Calculate corpus-level keyword importance."""
+    document_frequency = Counter()
+    total_chunks = len(chunks)
+
+    for chunk in chunks:
+        tokens = set(meaningful_tokens(chunk["text"]))
+        document_frequency.update(tokens)
+
+    return {
+        token: math.log((total_chunks + 1) / (frequency + 1)) + 1.0
+        for token, frequency in document_frequency.items()
+    }
+
+
+def keyword_score(query, text, idf_weights=None):
+    """Calculate IDF-weighted query-word overlap."""
     query_words = set(meaningful_tokens(query))
     text_words = set(meaningful_tokens(text))
 
     if not query_words:
         return 0.0
 
-    matched_words = query_words.intersection(text_words)
+    if idf_weights is None:
+        idf_weights = {}
 
-    return len(matched_words) / len(query_words)
+    total_weight = sum(idf_weights.get(word, 1.0) for word in query_words)
+    matched_weight = sum(
+        idf_weights.get(word, 1.0)
+        for word in query_words.intersection(text_words)
+    )
 
+    return matched_weight / total_weight
 
 
 def field_match_bonus(query, text):
@@ -353,7 +376,7 @@ def has_employment_evidence(text):
 def retrieve(
     query,
     top_k=3,
-    min_score=0.30,
+    min_score=0.20,
     document_id=None,
 ):
     """
@@ -379,6 +402,7 @@ def retrieve(
         raise ValueError("Query embedding is empty or invalid.")
 
     chunks = load_chunks()
+    idf_weights = build_idf_weights(chunks)
 
     # Apply document filtering before ranking.
     if document_id is not None:
@@ -402,6 +426,7 @@ def retrieve(
         lexical_score = keyword_score(
             query,
             chunk["text"],
+            idf_weights,
         )
 
         field_bonus = field_match_bonus(
