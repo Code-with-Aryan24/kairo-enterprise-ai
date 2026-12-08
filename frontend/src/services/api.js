@@ -1,64 +1,81 @@
 const BASE_URL = "http://127.0.0.1:8000";
 
-export async function getSystemInfo() {
-  const response = await fetch(`${BASE_URL}/`);
+async function request(path, options, fallback) {
+  const response = await fetch(`${BASE_URL}${path}`, options);
 
   if (!response.ok) {
-    throw new Error("Unable to connect to KAIRO backend.");
-  }
-
-  return response.json();
-}
-
-export async function uploadDocument(file) {
-  const formData = new FormData();
-  formData.append("file", file);
-
-  const response = await fetch(`${BASE_URL}/api/documents/upload`, {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
+    const data = await response.json().catch(() => ({}));
 
     throw new Error(
-      errorData.detail || "Failed to upload document."
+      typeof data.detail === "string" ? data.detail : fallback
     );
   }
 
   return response.json();
 }
 
-export async function getDocuments() {
-  const response = await fetch(`${BASE_URL}/api/documents`);
-
-  if (!response.ok) {
-    throw new Error("Failed to load documents.");
-  }
-
-  return response.json();
+// System information
+export function getSystemInfo() {
+  return request(
+    "/",
+    {},
+    "Unable to connect to KAIRO backend."
+  );
 }
 
-export async function chatWithKairo(query, topK = 3) {
-  const response = await fetch(`${BASE_URL}/api/chat`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
+// Upload document
+export function uploadDocument(file) {
+  const body = new FormData();
+  body.append("file", file);
+
+  return request(
+    "/api/documents/upload",
+    { method: "POST", body },
+    "Failed to upload document."
+  );
+}
+
+// List all documents
+export function getDocuments() {
+  return request(
+    "/api/documents",
+    {},
+    "Failed to load documents."
+  );
+}
+
+// Get individual document details
+export function getDocument(id) {
+  return request(
+    `/api/documents/${encodeURIComponent(id)}`,
+    {},
+    "Failed to load document details."
+  );
+}
+
+// Delete document
+export function deleteDocument(id) {
+  return request(
+    `/api/documents/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+    "Failed to delete document."
+  );
+}
+
+// Chat with KAIRO
+export function chatWithKairo(query, topK = 3) {
+  return request(
+    "/api/chat",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        query,
+        top_k: topK,
+      }),
     },
-    body: JSON.stringify({
-      query,
-      top_k: topK,
-    }),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-
-    throw new Error(
-      errorData.detail || "Failed to get a response from KAIRO."
-    );
-  }
-
-  return response.json();
+    "Failed to get a response from KAIRO."
+  );
 }
