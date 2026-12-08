@@ -1,4 +1,3 @@
-
 import json
 import math
 from collections import Counter
@@ -281,7 +280,7 @@ MONTH_PATTERN = (
 )
 
 DATE_RANGE_PATTERN = re.compile(
-    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-–]\s*"
+    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-â€“]\s*"
     rf"(?:(?:{MONTH_PATTERN})\s+\d{{4}}|Present|Current)\b",
     re.IGNORECASE,
 )
@@ -373,7 +372,7 @@ def has_employment_evidence(text):
 
 
 
-def retrieve(
+def _retrieve_single(
     query,
     top_k=3,
     min_score=0.20,
@@ -503,6 +502,10 @@ def retrieve(
                 fallback_candidates[:top_k - len(results)]
             )
 
+    results = expand_adjacent_chunk(
+        query, results, scored_chunks, top_k
+    )
+
     print("\n--- KAIRO RETRIEVAL DEBUG ---")
     print("Query:", query)
     print("Minimum score:", min_score)
@@ -523,3 +526,83 @@ def retrieve(
         print("-" * 20)
 
     return results
+
+# Bounded, evidence-aware expansion. Stored text is never modified.
+def _query_matches(query, text):
+    words = set(meaningful_tokens(query))
+    tokens = set(tokenize(text))
+    return {word for word in words
+            if word in tokens or word + word in tokens}
+
+
+def expand_adjacent_chunk(query, results, scored_chunks, top_k):
+    """Reserve at most one context slot for a useful adjacent chunk."""
+    if not results or top_k < 2:
+        return results
+    anchor = results[0]
+    if type(anchor["chunk_id"]) is not int:
+        return results
+    existing = {(c["document_id"], c["chunk_id"]) for c in results}
+    covered = set()
+    for chunk in results:
+        if chunk["document_id"] == anchor["document_id"]:
+            covered.update(_query_matches(query, chunk["text"]))
+    candidates = []
+    for chunk in scored_chunks:
+        if chunk["document_id"] != anchor["document_id"]:
+            continue
+        if type(chunk["chunk_id"]) is not int:
+            continue
+        if abs(chunk["chunk_id"] - anchor["chunk_id"]) != 1:
+            continue
+        if (chunk["document_id"], chunk["chunk_id"]) in existing:
+            continue
+        new_terms = _query_matches(query, chunk["text"]) - covered
+        if new_terms:
+            candidates.append((len(new_terms), chunk["score"], chunk))
+    if not candidates:
+        return results
+    neighbor = max(candidates, key=lambda item: item[:2])[2]
+    print("Adjacent evidence expansion used: True")
+    return results[:top_k - 1] + [neighbor]
+
+
+_COMPOUND_SEPARATOR = re.compile(
+    r"\s*,?\s+and\s+(?=(?:what|when|where|who|why|how|which|is|are|was|were|has|have|did|does|do|can|could|should)\b)",
+    re.IGNORECASE,
+)
+
+
+def split_query(query):
+    """Split at most two explicitly phrased independent questions."""
+    parts = _COMPOUND_SEPARATOR.split(query.strip(), maxsplit=1)
+    if len(parts) != 2 or not all(meaningful_tokens(p) for p in parts):
+        return [query]
+    return [part.strip().rstrip("?, ") + "?" for part in parts]
+
+
+def retrieve(query, top_k=3, min_score=0.20, document_id=None):
+    """Retrieve bounded contexts, balancing explicit compound questions."""
+    if not isinstance(query, str) or not query.strip() or top_k < 1:
+        return []
+    parts = split_query(query) if top_k >= 2 else [query]
+    if len(parts) == 1:
+        return _retrieve_single(query, top_k, min_score, document_id)
+    ranked_lists = [
+        _retrieve_single(part, top_k, min_score, document_id)
+        for part in parts
+    ]
+    merged = []
+    seen = set()
+    for rank in range(max(map(len, ranked_lists), default=0)):
+        for ranked in ranked_lists:
+            if rank >= len(ranked):
+                continue
+            chunk = ranked[rank]
+            key = (chunk["document_id"], chunk["chunk_id"])
+            if key not in seen:
+                seen.add(key)
+                merged.append(chunk)
+                if len(merged) == top_k:
+                    return merged
+    return merged
