@@ -67,7 +67,8 @@ export function deleteDocument(id) {
 export function chatWithKairo(
   query,
   topK = 3,
-  documentId = null
+  documentId = null,
+  sessionId = null
 ) {
   const payload = {
     query,
@@ -76,6 +77,10 @@ export function chatWithKairo(
 
   if (documentId !== null) {
     payload.document_id = documentId;
+  }
+
+  if (sessionId !== null) {
+    payload.session_id = sessionId;
   }
 
   return request(
@@ -88,5 +93,47 @@ export function chatWithKairo(
       body: JSON.stringify(payload),
     },
     "Failed to get a response from KAIRO."
+  );
+}
+
+export function createChatSession(documentId = null) {
+  return request(
+    "/api/chat/sessions",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        document_id: documentId,
+      }),
+    },
+    "Failed to create a chat session."
+  );
+}
+
+export function getChatSessions() {
+  return request(
+    "/api/chat/sessions",
+    {},
+    "Failed to load chat history."
+  );
+}
+
+export function getChatSession(sessionId) {
+  return request(
+    `/api/chat/sessions/${encodeURIComponent(sessionId)}`,
+    {},
+    "Failed to restore the conversation."
+  );
+}
+
+export function deleteChatSession(sessionId) {
+  return request(
+    `/api/chat/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      method: "DELETE",
+    },
+    "Failed to delete the conversation."
   );
 }

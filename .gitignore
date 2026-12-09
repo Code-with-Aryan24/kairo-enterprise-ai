@@ -16,3 +16,6 @@ backend/venv/
 # IDE
 .vscode/
 .idea/
+
+# KAIRO persistent chat data
+/backend/storage/chat_history.db*

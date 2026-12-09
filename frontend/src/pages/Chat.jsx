@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -11,7 +10,7 @@ import {
 } from "lucide-react";
 
 import PageHeader from "../components/common/PageHeader";
-import { chatWithKairo, getDocuments } from "../services/api";
+import { chatWithKairo, getDocuments, createChatSession, getChatSessions, getChatSession, deleteChatSession } from "../services/api";
 
 function Chat() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -25,7 +24,67 @@ function Chat() {
   const [loadingDocuments, setLoadingDocuments] = useState(true);
   const [documentError, setDocumentError] = useState("");
 
-  const documentId = searchParams.get("document_id");
+  const sessionId = searchParams.get("session_id");
+  const [sessions, setSessions] = useState([]);
+  const [historyError, setHistoryError] = useState("");
+  const [restored, setRestored] = useState(null);
+  const [sessionError, setSessionError] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const sessionReady = !sessionId || restored?.id === sessionId;
+  const explicitScope = searchParams.get("document_id");
+  const documentId = explicitScope === "all" ? null :
+    explicitScope ?? (sessionReady && sessionId ? restored.document_id : null);
+  const busy = loading || deleting;
+
+  async function refreshHistory() {
+    try {
+      const result = await getChatSessions();
+      setSessions(result.sessions || []);
+      setHistoryError("");
+    } catch (err) {
+      setHistoryError(err.message);
+    }
+  }
+
+  useEffect(() => { refreshHistory(); }, []);
+
+  useEffect(() => {
+    let active = true;
+    setSessionError("");
+    setMessages([]);
+    setRestored(null);
+    if (sessionId) {
+      getChatSession(sessionId).then(session => {
+        if (!active) return;
+        setRestored(session);
+        setMessages(session.messages || []);
+      }).catch(err => {
+        if (active) setSessionError(err.message);
+      });
+    }
+    return () => { active = false; };
+  }, [sessionId]);
+
+  function navigateSession(id, scope) {
+    const params = {};
+    if (id) params.session_id = id;
+    if (scope !== undefined) params.document_id = scope ?? "all";
+    setSearchParams(params);
+  }
+
+  async function removeSession(id) {
+    if (busy || !window.confirm("Delete this conversation?")) return;
+    setDeleting(true);
+    try {
+      await deleteChatSession(id);
+      if (id === sessionId) navigateSession(null);
+      await refreshHistory();
+    } catch (err) {
+      setHistoryError(err.message);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const indexedDocuments = documents.filter(
     (document) => document.indexed
@@ -44,7 +103,7 @@ function Chat() {
       : selectedDocument?.filename || "Unavailable document";
 
   const scopeReady =
-    !loadingDocuments && !documentError && !invalidScope;
+    !loadingDocuments && !documentError && !invalidScope && sessionReady && !sessionError && !deleting;
 
   useEffect(() => {
     let active = true;
@@ -77,72 +136,36 @@ function Chat() {
   }, []);
 
   const handleScopeChange = (event) => {
-    const value = event.target.value;
-
-    if (value === "") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ document_id: value });
-    }
-
+    navigateSession(sessionId, event.target.value || null);
     setError("");
   };
 
   const handleSend = async (event) => {
     event.preventDefault();
-
     const query = input.trim();
-
-    if (!query || loading || !scopeReady) {
-      return;
-    }
-
+    if (!query || busy || !scopeReady) return;
     setError("");
-
-    const userMessage = {
-      id: crypto.randomUUID(),
-      role: "user",
-      content: query,
-      scope: scopeLabel,
-    };
-
-    setMessages((current) => [...current, userMessage]);
-    setInput("");
     setLoading(true);
-
+    let id = sessionId;
     try {
-      const result = await chatWithKairo(
-        query,
-        3,
-        documentId
-      );
-
-      const sources = (result.sources || []).map((source) => ({
-        ...source,
-        filename:
-          documents.find(
-            (document) =>
-              document.document_id === source.document_id
-          )?.filename || source.document_id,
-      }));
-
-      const assistantMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: result.answer,
-        scope: scopeLabel,
-        sources,
-      };
-
-      setMessages((current) => [
-        ...current,
-        assistantMessage,
-      ]);
+      if (!id) {
+        const session = await createChatSession(documentId);
+        id = session.id;
+      }
+      await chatWithKairo(query, 3, documentId, id);
+      setInput("");
+      if (id !== sessionId) {
+        navigateSession(id, documentId);
+      } else {
+        const session = await getChatSession(id);
+        setRestored(session);
+        setMessages(session.messages || []);
+      }
     } catch (err) {
-      setError(
-        err.message || "Something went wrong. Please try again."
-      );
+      setError(err.message || "Unable to complete the request.");
+      if (id && id !== sessionId) navigateSession(id, documentId);
     } finally {
+      await refreshHistory();
       setLoading(false);
     }
   };
@@ -154,6 +177,29 @@ function Chat() {
         description="Ask KAIRO questions using your enterprise knowledge."
       />
 
+      <div className="mt-6 grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="self-start rounded-xl border border-slate-200 bg-white p-4">
+          <h2 className="font-semibold text-slate-900">Chat History</h2>
+          <button type="button" disabled={busy} onClick={() => {
+            setInput(""); setError(""); setMessages([]); navigateSession(null);
+          }} className="mt-3 w-full rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50">+ New Chat</button>
+          {historyError && <p className="mt-2 text-xs text-red-600">{historyError}</p>}
+          <div className="mt-3 max-h-[600px] space-y-2 overflow-y-auto">
+            {sessions.map(session => (
+              <div key={session.id} className={`flex items-center gap-2 rounded-lg p-2 ${session.id === sessionId ? "bg-blue-50" : "bg-slate-50"}`}>
+                <button type="button" disabled={busy} onClick={() => { setInput(""); setError(""); navigateSession(session.id); }} className="min-w-0 flex-1 text-left text-sm">
+                  <span className="block truncate font-medium">{session.title}</span>
+                  <span className="text-xs text-slate-500">{session.message_count} messages</span>
+                </button>
+                <button type="button" disabled={busy} onClick={() => removeSession(session.id)} className="text-xs text-red-600" aria-label={`Delete ${session.title}`}>Delete</button>
+              </div>
+            ))}
+            {!sessions.length && <p className="text-xs text-slate-500">No saved conversations yet.</p>}
+          </div>
+        </aside>
+        <div className="min-w-0">
+          {sessionError && <p className="mb-3 text-sm text-red-600">{sessionError}</p>}
+          {!sessionReady && !sessionError && <p className="mb-3 text-sm text-slate-500">Restoring conversation...</p>}
       {/* Knowledge scope */}
       <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center gap-2">
@@ -172,7 +218,7 @@ function Chat() {
           aria-label="Knowledge scope"
           value={documentId ?? ""}
           onChange={handleScopeChange}
-          disabled={loading || loadingDocuments || !!documentError}
+          disabled={busy || !sessionReady || loadingDocuments || !!documentError}
           className="mt-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500"
         >
           <option value="">
@@ -227,7 +273,7 @@ function Chat() {
         {/* Chat messages */}
         <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
 
-          {messages.length === 0 && (
+          {sessionReady && !sessionError && messages.length === 0 && (
             <div className="flex min-h-[380px] items-center justify-center">
               <div className="max-w-md text-center">
 
@@ -286,7 +332,7 @@ function Chat() {
                   }`}
                 >
                   <Database size={12} className="shrink-0" />
-                  <span>{message.scope}</span>
+                  <span>{message.scope_label}</span>
                 </div>
 
                 {/* Message content */}
@@ -328,8 +374,7 @@ function Chat() {
                           const pageNumbers =
                             source.page_numbers || [];
 
-                          const supportingTexts =
-                            source.supporting_text || [];
+                          const supportingTexts = Array.isArray(source.supporting_text) ? source.supporting_text : source.supporting_text ? [source.supporting_text] : [];
 
                           const score = Number(source.score);
 
@@ -348,7 +393,7 @@ function Chat() {
                                 />
 
                                 <p className="break-all text-xs font-semibold text-slate-700">
-                                  {source.filename}
+                                  {source.filename || documents.find(doc => doc.document_id === source.document_id)?.filename || (message.document_id === source.document_id ? message.scope_label : source.document_id)}
                                 </p>
 
                               </div>
@@ -479,6 +524,8 @@ function Chat() {
 
         </div>
 
+      </div>
+        </div>
       </div>
     </div>
   );
