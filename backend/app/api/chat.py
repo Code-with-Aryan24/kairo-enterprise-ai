@@ -1,7 +1,8 @@
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
+from app.api.documents import get_document
 from app.services.generation_service import generate_rag_answer
 
 
@@ -45,6 +46,20 @@ class ChatRequest(BaseModel):
 
 @router.post("")
 def chat(request: ChatRequest):
+
+    # Validate the selected knowledge source.
+    if request.document_id is not None:
+        document = get_document(request.document_id)
+
+        if not document.get("indexed", False):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "The selected document is not indexed "
+                    "and cannot be used for retrieval."
+                ),
+            )
+
     result = generate_rag_answer(
         request.query,
         top_k=request.top_k,

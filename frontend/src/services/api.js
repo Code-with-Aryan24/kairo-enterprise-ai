@@ -63,7 +63,21 @@ export function deleteDocument(id) {
 }
 
 // Chat with KAIRO
-export function chatWithKairo(query, topK = 3) {
+
+export function chatWithKairo(
+  query,
+  topK = 3,
+  documentId = null
+) {
+  const payload = {
+    query,
+    top_k: topK,
+  };
+
+  if (documentId !== null) {
+    payload.document_id = documentId;
+  }
+
   return request(
     "/api/chat",
     {
@@ -71,10 +85,7 @@ export function chatWithKairo(query, topK = 3) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        query,
-        top_k: topK,
-      }),
+      body: JSON.stringify(payload),
     },
     "Failed to get a response from KAIRO."
   );
