@@ -1,91 +1,108 @@
-import {
-  LayoutDashboard,
-  MessageSquare,
-  Brain,
-  FileText,
-  BarChart3,
-  Settings,
-  X,
-} from "lucide-react";
-import { NavLink } from "react-router-dom";
 
-const navigationItems = [
-  { label: "Dashboard", icon: LayoutDashboard, path: "/" },
-  { label: "Chat", icon: MessageSquare, path: "/chat" },
-  { label: "Knowledge", icon: Brain, path: "/knowledge" },
-  { label: "Documents", icon: FileText, path: "/documents" },
-  { label: "Analytics", icon: BarChart3, path: "/analytics" },
-];
+import { X, Layers } from "lucide-react";
+import { NavLink, Link } from "react-router-dom";
+
+import KairoLogo from "../common/KairoLogo";
+import { navigationItems } from "../../config/navigation";
 
 function Sidebar({ isOpen, onClose }) {
   return (
     <>
-      {/* Mobile overlay */}
       {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/30 md:hidden"
+        <button
+          type="button"
+          aria-label="Close navigation overlay"
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm md:hidden"
           onClick={onClose}
         />
       )}
 
       <aside
+        id="workspace-navigation"
         className={`
-          fixed inset-y-0 left-0 z-50 flex w-64 flex-col
-          border-r border-slate-200 bg-white
-          transition-transform duration-200
-          md:static md:translate-x-0
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
+          fixed inset-y-0 left-0 z-50 flex
+          w-64 max-w-[85vw] shrink-0 flex-col
+          border-r border-slate-800 bg-[#0B1220]
+          text-white transition-transform duration-200
+          md:sticky md:top-0 md:h-dvh md:translate-x-0
+          md:visible
+          ${
+            isOpen
+              ? "visible translate-x-0"
+              : "invisible -translate-x-full"
+          }
         `}
       >
         {/* Brand */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-6">
-          <div className="flex items-center">
-            <span className="text-2xl">🚀</span>
-            <span className="ml-2 text-xl font-bold tracking-tight text-slate-900">
-              KAIRO
-            </span>
-          </div>
+        <div className="flex min-h-20 items-center justify-between border-b border-white/10 px-5">
+          <Link to="/" onClick={onClose} aria-label="KAIRO home">
+            <KairoLogo />
+          </Link>
 
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 md:hidden"
+            className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white md:hidden"
             aria-label="Close navigation"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {navigationItems.map((item) => {
-            const Icon = item.icon;
+        {/* Workspace navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 overflow-y-auto px-3 py-6"
+        >
+          <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+            Workspace
+          </p>
 
-            return (
-              <NavLink
-                key={item.label}
-                to={item.path}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-blue-50 text-blue-700"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  }`
-                }
-              >
-                <Icon size={18} />
-                {item.label}
-              </NavLink>
-            );
-          })}
+          <div className="space-y-1.5">
+            {navigationItems.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+                      isActive
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-400 hover:bg-white/5 hover:text-white"
+                    }`
+                  }
+                >
+                  <Icon size={19} className="shrink-0" />
+                  {item.label}
+                </NavLink>
+              );
+            })}
+          </div>
         </nav>
 
-        {/* Settings */}
-        <div className="border-t border-slate-200 p-3">
-          <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
-            <Settings size={18} />
-            Settings
-          </button>
+        {/* Platform information */}
+        <div className="border-t border-white/10 p-4">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="flex items-center gap-2">
+              <Layers size={16} className="text-blue-400" />
+
+              <p className="text-xs font-semibold text-slate-200">
+                KAIRO Intelligence Core
+              </p>
+            </div>
+
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
+              Evidence-grounded enterprise knowledge workspace.
+            </p>
+          </div>
+
+          <p className="mt-4 text-center text-[10px] text-slate-500">
+            Local Enterprise Workspace
+          </p>
         </div>
       </aside>
     </>
