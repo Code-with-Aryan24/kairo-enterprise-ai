@@ -1,5 +1,7 @@
 import json
 import math
+import os
+import logging
 from collections import Counter
 import re
 from pathlib import Path
@@ -7,9 +9,11 @@ from pathlib import Path
 import numpy as np
 
 from app.services.embedding_service import embed_text
+from app.services.telemetry_service import increment_counter, measure_stage
 
 
 CHUNKS_DIR = Path("storage/chunks")
+logger = logging.getLogger(__name__)
 
 
 # Common words that add little value to keyword matching.
@@ -280,7 +284,7 @@ MONTH_PATTERN = (
 )
 
 DATE_RANGE_PATTERN = re.compile(
-    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-â€“]\s*"
+    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-Ã¢â‚¬â€œ]\s*"
     rf"(?:(?:{MONTH_PATTERN})\s+\d{{4}}|Present|Current)\b",
     re.IGNORECASE,
 )
@@ -390,6 +394,7 @@ def _retrieve_single(
     if top_k < 1:
         return []
 
+    increment_counter("retrieval_calls")
     query_embedding = embed_text(query)
     query_vector = np.asarray(query_embedding, dtype=float)
 
@@ -467,6 +472,9 @@ def _retrieve_single(
 
     results = filtered_chunks[:top_k]
 
+    increment_counter("scored_candidates", len(scored_chunks))
+    increment_counter("threshold_candidates", len(filtered_chunks))
+
     fallback_used = False
 
     # Employment-specific fallback:
@@ -498,6 +506,7 @@ def _retrieve_single(
 
         if fallback_candidates:
             fallback_used = True
+            increment_counter("employment_fallbacks")
             results.extend(
                 fallback_candidates[:top_k - len(results)]
             )
@@ -506,24 +515,30 @@ def _retrieve_single(
         query, results, scored_chunks, top_k
     )
 
-    print("\n--- KAIRO RETRIEVAL DEBUG ---")
-    print("Query:", query)
-    print("Minimum score:", min_score)
-    print("Scored candidates:", len(scored_chunks))
-    print("Candidates above threshold:", len(filtered_chunks))
-    print("Employment fallback used:", fallback_used)
-    print("Chunks returned:", len(results))
+    logger.debug(
+        "Retrieval: scored=%d, above_threshold=%d, returned=%d, fallback=%s",
+        len(scored_chunks), len(filtered_chunks), len(results), fallback_used,
+    )
 
-    for chunk in results:
-        print("Document ID:", chunk["document_id"])
-        print("Chunk ID:", chunk["chunk_id"])
-        print("Pages:", chunk["page_numbers"])
-        print(f"Score: {chunk['score']:.4f}")
-        print(f"Semantic score: {chunk['semantic_score']:.4f}")
-        print(f"Keyword score: {chunk['keyword_score']:.4f}")
-        print(f"Field bonus: {chunk['field_bonus']:.4f}")
-        print("Content:", repr(chunk["text"]))
-        print("-" * 20)
+    if os.getenv("KAIRO_DEBUG_CONTENT", "false").lower() == "true":
+        print("\n--- KAIRO RETRIEVAL DEBUG ---")
+        print("Query:", query)
+        print("Minimum score:", min_score)
+        print("Scored candidates:", len(scored_chunks))
+        print("Candidates above threshold:", len(filtered_chunks))
+        print("Employment fallback used:", fallback_used)
+        print("Chunks returned:", len(results))
+
+        for chunk in results:
+            print("Document ID:", chunk["document_id"])
+            print("Chunk ID:", chunk["chunk_id"])
+            print("Pages:", chunk["page_numbers"])
+            print(f"Score: {chunk['score']:.4f}")
+            print(f"Semantic score: {chunk['semantic_score']:.4f}")
+            print(f"Keyword score: {chunk['keyword_score']:.4f}")
+            print(f"Field bonus: {chunk['field_bonus']:.4f}")
+            print("Content:", repr(chunk["text"]))
+            print("-" * 20)
 
     return results
 
@@ -563,7 +578,8 @@ def expand_adjacent_chunk(query, results, scored_chunks, top_k):
     if not candidates:
         return results
     neighbor = max(candidates, key=lambda item: item[:2])[2]
-    print("Adjacent evidence expansion used: True")
+    increment_counter("adjacent_expansions")
+    logger.debug("Adjacent evidence expansion used")
     return results[:top_k - 1] + [neighbor]
 
 
@@ -582,27 +598,33 @@ def split_query(query):
 
 
 def retrieve(query, top_k=3, min_score=0.20, document_id=None):
-    """Retrieve bounded contexts, balancing explicit compound questions."""
-    if not isinstance(query, str) or not query.strip() or top_k < 1:
-        return []
-    parts = split_query(query) if top_k >= 2 else [query]
-    if len(parts) == 1:
-        return _retrieve_single(query, top_k, min_score, document_id)
-    ranked_lists = [
-        _retrieve_single(part, top_k, min_score, document_id)
-        for part in parts
-    ]
-    merged = []
-    seen = set()
-    for rank in range(max(map(len, ranked_lists), default=0)):
-        for ranked in ranked_lists:
-            if rank >= len(ranked):
-                continue
-            chunk = ranked[rank]
-            key = (chunk["document_id"], chunk["chunk_id"])
-            if key not in seen:
-                seen.add(key)
-                merged.append(chunk)
-                if len(merged) == top_k:
-                    return merged
-    return merged
+    """Retrieve bounded contexts and record execution metrics."""
+    with measure_stage("retrieval"):
+        if not isinstance(query, str) or not query.strip() or top_k < 1:
+            return []
+        parts = split_query(query) if top_k >= 2 else [query]
+        increment_counter("subqueries", len(parts))
+        if len(parts) == 1:
+            results = _retrieve_single(query, top_k, min_score, document_id)
+        else:
+            ranked_lists = [
+                _retrieve_single(part, top_k, min_score, document_id)
+                for part in parts
+            ]
+            results = []
+            seen = set()
+            for rank in range(max(map(len, ranked_lists), default=0)):
+                for ranked in ranked_lists:
+                    if rank >= len(ranked):
+                        continue
+                    chunk = ranked[rank]
+                    key = (chunk["document_id"], chunk["chunk_id"])
+                    if key not in seen:
+                        seen.add(key)
+                        results.append(chunk)
+                        if len(results) == top_k:
+                            break
+                if len(results) == top_k:
+                    break
+        increment_counter("retrieved_chunks", len(results))
+        return results

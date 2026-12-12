@@ -5,6 +5,11 @@ from pydantic import BaseModel, Field, field_validator
 from app.api.documents import get_document
 from app.services.generation_service import generate_rag_answer
 from app.services import chat_service
+from app.services.telemetry_service import (
+    execution_trace,
+    measure_stage,
+    set_outcome,
+)
 
 
 router = APIRouter(
@@ -130,63 +135,82 @@ def delete_chat_session(session_id: str):
 @router.post("")
 def chat(request: ChatRequest):
 
-    # Validate session before invoking the RAG pipeline.
-    if request.session_id is not None:
-        session = chat_service.get_session(
-            request.session_id
+    # Initialize a request-local execution trace.
+    with execution_trace(
+        document_scoped=request.document_id is not None,
+        top_k=request.top_k,
+    ):
+
+        # Validate session and document scope before
+        # invoking the RAG pipeline.
+        try:
+            if request.session_id is not None:
+                session = chat_service.get_session(
+                    request.session_id
+                )
+
+                if session is None:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Chat session not found.",
+                    )
+
+            document = validate_document_scope(
+                request.document_id
+            )
+
+        except HTTPException as exc:
+            if 400 <= exc.status_code < 500:
+                set_outcome("request_rejected")
+
+            raise
+
+        scope_label = (
+            document.get(
+                "filename",
+                request.document_id,
+            )
+            if document is not None
+            else "All Enterprise Knowledge"
         )
 
-        if session is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Chat session not found.",
-            )
+        # Execute the existing retrieval and generation pipeline.
+        result = generate_rag_answer(
+            request.query,
+            top_k=request.top_k,
+            document_id=request.document_id,
+        )
 
-    # Preserve existing document scope validation.
-    document = validate_document_scope(
-        request.document_id
-    )
+        response = {
+            "query": request.query,
+            "answer": result["answer"],
+            "sources": result["sources"],
+        }
 
-    scope_label = (
-        document.get("filename", request.document_id)
-        if document is not None
-        else "All Enterprise Knowledge"
-    )
+        # Persist only when a session is provided.
+        if request.session_id is not None:
 
-    # Existing retrieval and generation pipeline.
-    result = generate_rag_answer(
-        request.query,
-        top_k=request.top_k,
-        document_id=request.document_id,
-    )
+            try:
+                with measure_stage("persistence"):
+                    chat_service.save_exchange(
+                        session_id=request.session_id,
+                        query=request.query,
+                        answer=result["answer"],
+                        sources=result["sources"],
+                        document_id=request.document_id,
+                        scope_label=scope_label,
+                    )
 
-    response = {
-        "query": request.query,
-        "answer": result["answer"],
-        "sources": result["sources"],
-    }
+            except KeyError:
+                set_outcome("request_rejected")
 
-    # Persist only when a session is provided.
-    if request.session_id is not None:
+                raise HTTPException(
+                    status_code=404,
+                    detail=(
+                        "Chat session no longer exists."
+                    ),
+                )
 
-        try:
-            chat_service.save_exchange(
-                session_id=request.session_id,
-                query=request.query,
-                answer=result["answer"],
-                sources=result["sources"],
-                document_id=request.document_id,
-                scope_label=scope_label,
-            )
+            response["session_id"] = request.session_id
 
-        except KeyError:
-            raise HTTPException(
-                status_code=404,
-                detail=(
-                    "Chat session no longer exists."
-                ),
-            )
-
-        response["session_id"] = request.session_id
-
-    return response
+        return response

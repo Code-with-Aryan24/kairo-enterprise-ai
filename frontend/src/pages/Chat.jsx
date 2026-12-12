@@ -15,7 +15,6 @@ import { chatWithKairo, getDocuments, createChatSession, getChatSessions, getCha
 function Chat() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -28,9 +27,12 @@ function Chat() {
   const [sessions, setSessions] = useState([]);
   const [historyError, setHistoryError] = useState("");
   const [restored, setRestored] = useState(null);
-  const [sessionError, setSessionError] = useState("");
+  const [sessionFailure, setSessionFailure] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const sessionReady = !sessionId || restored?.id === sessionId;
+  const sessionError = sessionId && sessionFailure?.id === sessionId
+    ? sessionFailure.message : "";
+  const messages = sessionId && sessionReady ? restored.messages || [] : [];
   const explicitScope = searchParams.get("document_id");
   const documentId = explicitScope === "all" ? null :
     explicitScope ?? (sessionReady && sessionId ? restored.document_id : null);
@@ -46,26 +48,35 @@ function Chat() {
     }
   }
 
-  useEffect(() => { refreshHistory(); }, []);
+  useEffect(() => {
+    let active = true;
+    getChatSessions().then(result => {
+      if (active) setSessions(result.sessions || []);
+    }).catch(err => {
+      if (active) setHistoryError(err.message);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
-    setSessionError("");
-    setMessages([]);
-    setRestored(null);
     if (sessionId) {
       getChatSession(sessionId).then(session => {
         if (!active) return;
         setRestored(session);
-        setMessages(session.messages || []);
+        setSessionFailure(null);
       }).catch(err => {
-        if (active) setSessionError(err.message);
+        if (active) setSessionFailure({ id: sessionId, message: err.message });
       });
     }
     return () => { active = false; };
   }, [sessionId]);
 
   function navigateSession(id, scope) {
+    if (id !== sessionId) {
+      setRestored(null);
+      setSessionFailure(null);
+    }
     const params = {};
     if (id) params.session_id = id;
     if (scope !== undefined) params.document_id = scope ?? "all";
@@ -159,7 +170,7 @@ function Chat() {
       } else {
         const session = await getChatSession(id);
         setRestored(session);
-        setMessages(session.messages || []);
+        setSessionFailure(null);
       }
     } catch (err) {
       setError(err.message || "Unable to complete the request.");
@@ -181,7 +192,7 @@ function Chat() {
         <aside className="self-start rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="font-semibold text-slate-900">Chat History</h2>
           <button type="button" disabled={busy} onClick={() => {
-            setInput(""); setError(""); setMessages([]); navigateSession(null);
+            setInput(""); setError(""); navigateSession(null);
           }} className="mt-3 w-full rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50">+ New Chat</button>
           {historyError && <p className="mt-2 text-xs text-red-600">{historyError}</p>}
           <div className="mt-3 max-h-[600px] space-y-2 overflow-y-auto">

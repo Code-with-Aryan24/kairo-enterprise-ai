@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -11,8 +10,13 @@ import {
   ArrowUpRight,
   AlertCircle,
   BarChart3,
+  Activity,
+  Timer,
+  ShieldCheck,
+  Cpu,
 } from "lucide-react";
 
+import { getAnalyticsSummary } from "../services/api";
 import PageHeader from "../components/common/PageHeader";
 import { getWorkspaceOverview } from "../services/workspace";
 
@@ -94,6 +98,143 @@ function formatStorage(bytes) {
   }
 
   return `${bytes} B`;
+}
+
+function formatLatency(ms) {
+  if (ms == null) return "N/A";
+  return ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms.toFixed(2)} ms`;
+}
+
+const outcomeLabels = {
+  grounded_answer: "Grounded answer",
+  insufficient_evidence: "Insufficient evidence",
+  no_context: "No context",
+  generation_unavailable: "Generation unavailable",
+  generation_incomplete: "Generation incomplete",
+  request_rejected: "Request rejected",
+  error: "Execution error",
+  completed: "Completed (unclassified)",
+};
+
+function AIExecutionIntelligence({ refreshKey }) {
+  const [summary, setSummary] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getAnalyticsSummary()
+      .then((data) => {
+        if (active) {
+          setSummary(data);
+          setError("");
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setSummary(null);
+          setError("AI execution analytics unavailable. Refresh to retry.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [refreshKey]);
+
+  const stages = Object.entries(summary?.stage_metrics || {});
+  const maxStage = Math.max(0, ...stages.map(([, value]) => value.average_ms ?? 0));
+  const outcomes = Object.entries(summary?.outcomes || {});
+  const stageLabels = {
+    retrieval: "Retrieval", generation: "Generation",
+    citation_validation: "Citation validation", persistence: "Persistence",
+  };
+
+  return (
+    <section className="space-y-5" aria-labelledby="ai-execution-heading">
+      <div>
+        <h2 id="ai-execution-heading" className="flex items-center gap-2 text-xl font-semibold text-slate-900">
+          <Activity size={22} className="text-blue-600" /> AI Execution Intelligence
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">Measured pipeline performance and evidence validation.</p>
+      </div>
+      {error ? (
+        <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">{error}</p>
+      ) : !summary ? (
+        <EmptyState message={loading ? "Loading execution telemetry..." : "Execution telemetry unavailable."} />
+      ) : (
+        <>
+          <p className="text-xs text-slate-500">Baseline since {new Date(summary.baseline_start).toLocaleString()} · {summary.total_executions} recorded executions</p>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <MetricCard label="Executions" value={summary.total_executions} detail={`${summary.execution_errors} execution errors · ${summary.generation_failures} generation failures`} icon={Activity} />
+            <MetricCard label="Average latency" value={formatLatency(summary.average_latency_ms)} detail="Per recorded execution" icon={Timer} />
+            <MetricCard label="Claim acceptance" value={summary.claim_acceptance_rate == null ? "N/A" : `${summary.claim_acceptance_rate}%`} detail={`${summary.accepted_claims} of ${summary.generated_claims} claims passed provenance checks`} icon={ShieldCheck} />
+            <MetricCard label="API attempts" value={summary.api_attempts} detail={`${summary.average_api_attempts ?? "N/A"} per execution · ${summary.api_retries} retries`} icon={Cpu} />
+          </div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <h3 className="font-semibold text-slate-900">Pipeline performance</h3>
+              <p className="mt-2 text-sm text-slate-500">Average latency among executions measuring each stage.</p>
+              <div className="mt-5 space-y-4">
+                {stages.map(([name, value]) => (
+                  <div key={name}>
+                    <div className="flex flex-wrap justify-between gap-2 text-sm">
+                      <span className="font-medium text-slate-700">{stageLabels[name] || name}</span>
+                      <span className="text-slate-500">{formatLatency(value.average_ms)}</span>
+                    </div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-blue-600" style={{ width: `${maxStage > 0 ? (value.average_ms ?? 0) / maxStage * 100 : 0}%` }} />
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500">{value.executions} measured executions</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <h3 className="font-semibold text-slate-900">Execution outcomes</h3>
+              <p className="mt-2 text-sm text-slate-500">Outcome distribution, not answer accuracy.</p>
+              {summary.total_executions === 0 ? <EmptyState message="No executions in this baseline yet." /> : (
+                <div className="mt-5 space-y-4">
+                  {outcomes.map(([name, count]) => (
+                    <DistributionBar key={name} label={outcomeLabels[name] || name} value={count} maximum={summary.total_executions} unit="executions" />
+                  ))}
+                </div>
+              )}
+              <div className="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                <div>Retrieval calls <strong className="block text-lg text-slate-900">{summary.retrieval_calls}</strong></div>
+                <div>Retrieved chunks <strong className="block text-lg text-slate-900">{summary.retrieved_chunks}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <h3 className="font-semibold text-slate-900">Recent execution traces</h3>
+            <p className="mt-2 text-sm text-slate-500">Latest ten recorded executions. No query or answer content is displayed.</p>
+            {summary.recent_traces.length === 0 ? <EmptyState message="No execution traces yet." /> : (
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[620px] text-left text-sm">
+                  <thead className="border-b border-slate-200 text-xs text-slate-500">
+                    <tr>{["Recorded at", "Scope", "Outcome", "Latency", "API attempts"].map((label) => <th key={label} scope="col" className="px-3 py-3 font-medium">{label}</th>)}</tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {summary.recent_traces.map((trace) => (
+                      <tr key={trace.trace_id}>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-600" title={trace.trace_id}>{new Date(trace.created_at).toLocaleString()}</td>
+                        <td className="px-3 py-3 capitalize text-slate-600">{trace.scope}</td>
+                        <td className="px-3 py-3 font-medium text-slate-700">{outcomeLabels[trace.outcome] || trace.outcome}</td>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatLatency(trace.total_latency_ms)}</td>
+                        <td className="px-3 py-3 text-slate-600">{trace.counters?.api_attempts ?? 0}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+          <p className="text-xs leading-relaxed text-slate-500">Claim acceptance measures citation provenance, not semantic correctness. API attempts count application-level SDK calls. Latency excludes telemetry database writes.</p>
+        </>
+      )}
+    </section>
+  );
 }
 
 function Analytics() {
@@ -195,7 +336,7 @@ function Analytics() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title="Workspace Analytics"
-          description="Understand your knowledge distribution and conversation activity."
+          description="Monitor knowledge, conversation activity and AI execution performance."
         />
 
         <button
@@ -516,6 +657,8 @@ function Analytics() {
         </div>
       </section>
 
+      <AIExecutionIntelligence key={refreshKey} refreshKey={refreshKey} />
+
       {/* Analytics scope */}
       <section className="rounded-xl border border-slate-200 bg-slate-50 p-4">
         <div className="flex items-start gap-3">
@@ -531,9 +674,9 @@ function Analytics() {
 
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               These statistics reflect currently registered
-              documents and saved conversations. AI execution
-              performance, latency and retrieval quality will
-              become available after telemetry integration.
+              documents and saved conversations. AI execution metrics
+              reflect recorded requests since the telemetry baseline.
+              Retrieval quality and answer accuracy require separate evaluation.
             </p>
           </div>
         </div>

@@ -1,0 +1,6 @@
+
+# KAIRO development and testing dependencies
+
+-r requirements.txt
+
+pytest==9.2.0

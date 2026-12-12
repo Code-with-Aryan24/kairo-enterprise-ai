@@ -1,4 +1,3 @@
-
 import json
 import os
 import re
@@ -14,6 +13,13 @@ from google.genai import errors, types
 from app.services.source_attribution_service import (
     validate_claims,
     validate_citations,
+)
+
+
+from app.services.telemetry_service import (
+    increment_counter,
+    measure_stage,
+    set_outcome,
 )
 
 
@@ -300,6 +306,7 @@ def generate_answer(
     previous_answer = ""
 
     for answer_attempt in range(MAX_ANSWER_ATTEMPTS):
+        increment_counter("answer_attempts")
 
         prompt = build_rag_prompt(
             query,
@@ -313,6 +320,10 @@ def generate_answer(
         for api_attempt in range(MAX_API_ATTEMPTS):
 
             try:
+                increment_counter("api_attempts")
+                if api_attempt > 0:
+                    increment_counter("api_retries")
+
                 response = client.models.generate_content(
                     model=MODEL_NAME,
                     contents=prompt,
@@ -513,6 +524,7 @@ def generate_rag_answer(
 
     # No relevant context retrieved.
     if not contexts:
+        set_outcome("no_context")
         return {
             "answer": (
                 "I don't have enough information in the "
@@ -522,12 +534,14 @@ def generate_rag_answer(
         }
 
     try:
-        generation_result = generate_answer(
-            query,
-            contexts,
-        )
+        with measure_stage("generation"):
+            generation_result = generate_answer(
+                query,
+                contexts,
+            )
 
     except GeminiUnavailableError:
+        set_outcome("generation_unavailable")
 
         return {
             "answer": (
@@ -543,6 +557,8 @@ def generate_rag_answer(
         if "incomplete answer after retries" not in str(exc):
             raise
 
+        set_outcome("generation_incomplete")
+
         return {
             "answer": (
                 "KAIRO retrieved relevant document excerpts, "
@@ -553,13 +569,18 @@ def generate_rag_answer(
         }
 
     # Validate each generated claim independently.
-    validated_claims = validate_claims(
-        generation_result["claims"],
-        contexts,
-    )
+    claims = generation_result["claims"]
+    increment_counter("generated_claims", len(claims))
+
+    with measure_stage("citation_validation"):
+        validated_claims = validate_claims(claims, contexts)
+
+    increment_counter("accepted_claims", len(validated_claims))
+    increment_counter("rejected_claims", len(claims) - len(validated_claims))
 
     # Reject answers without validated supporting evidence.
     if not validated_claims:
+        set_outcome("insufficient_evidence")
         return {
             "answer": (
                 "I couldn't verify sufficient supporting "
@@ -582,15 +603,18 @@ def generate_rag_answer(
         all_citations.extend(claim["citations"])
 
     # Validate citations before constructing source cards.
-    validated_citations = validate_citations(
-        all_citations,
-        contexts,
-    )
+    with measure_stage("citation_validation"):
+        validated_citations = validate_citations(
+            all_citations,
+            contexts,
+        )
 
     sources = build_supporting_sources(
         validated_citations,
         contexts,
     )
+
+    set_outcome("grounded_answer")
 
     return {
         "answer": answer,

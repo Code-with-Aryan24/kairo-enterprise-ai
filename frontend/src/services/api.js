@@ -1,3 +1,4 @@
+
 const BASE_URL = "http://127.0.0.1:8000";
 
 async function request(path, options, fallback) {
@@ -63,7 +64,6 @@ export function deleteDocument(id) {
 }
 
 // Chat with KAIRO
-
 export function chatWithKairo(
   query,
   topK = 3,
@@ -96,6 +96,7 @@ export function chatWithKairo(
   );
 }
 
+// Create chat session
 export function createChatSession(documentId = null) {
   return request(
     "/api/chat/sessions",
@@ -112,6 +113,7 @@ export function createChatSession(documentId = null) {
   );
 }
 
+// List chat sessions
 export function getChatSessions() {
   return request(
     "/api/chat/sessions",
@@ -120,6 +122,7 @@ export function getChatSessions() {
   );
 }
 
+// Restore chat session
 export function getChatSession(sessionId) {
   return request(
     `/api/chat/sessions/${encodeURIComponent(sessionId)}`,
@@ -128,6 +131,7 @@ export function getChatSession(sessionId) {
   );
 }
 
+// Delete chat session
 export function deleteChatSession(sessionId) {
   return request(
     `/api/chat/sessions/${encodeURIComponent(sessionId)}`,
@@ -135,5 +139,14 @@ export function deleteChatSession(sessionId) {
       method: "DELETE",
     },
     "Failed to delete the conversation."
+  );
+}
+
+// AI Execution Analytics — Sprint 5.4
+export function getAnalyticsSummary() {
+  return request(
+    "/api/analytics/summary",
+    {},
+    "Failed to load AI execution analytics."
   );
 }
