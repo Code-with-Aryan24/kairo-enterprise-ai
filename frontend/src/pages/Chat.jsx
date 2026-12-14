@@ -9,12 +9,14 @@ import {
   Database,
 } from "lucide-react";
 
+import AgentInsights from "../components/chat/AgentInsights";
 import PageHeader from "../components/common/PageHeader";
 import { chatWithKairo, getDocuments, createChatSession, getChatSessions, getChatSession, deleteChatSession } from "../services/api";
 
 function Chat() {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [executionMode, setExecutionMode] = useState("multi_agent");
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -163,12 +165,12 @@ function Chat() {
         const session = await createChatSession(documentId);
         id = session.id;
       }
-      await chatWithKairo(query, 3, documentId, id);
+      await chatWithKairo(query, 3, documentId, id, executionMode);
+      const session = await getChatSession(id);
       setInput("");
       if (id !== sessionId) {
         navigateSession(id, documentId);
       } else {
-        const session = await getChatSession(id);
         setRestored(session);
         setSessionFailure(null);
       }
@@ -359,6 +361,10 @@ function Chat() {
 
                 </div>
 
+                {message.role === "assistant" && (
+                  <AgentInsights data={message} />
+                )}
+
                 {/* Supporting sources */}
                 {message.role === "assistant" &&
                   message.sources?.length > 0 && (
@@ -503,6 +509,13 @@ function Chat() {
 
         {/* Chat input */}
         <div className="border-t border-slate-200 p-4">
+          <label className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+            Execution mode
+            <select value={executionMode} onChange={event => setExecutionMode(event.target.value)} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+              <option value="multi_agent">Multi-Agent RAG</option>
+              <option value="standard">Standard RAG</option>
+            </select>
+          </label>
 
           <form
             onSubmit={handleSend}

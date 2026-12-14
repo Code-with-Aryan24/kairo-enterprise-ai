@@ -1,12 +1,15 @@
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from app.api.documents import get_document
 from app.services.generation_service import generate_rag_answer
+from app.services.orchestrator_service import execute_multi_agent
 from app.services import chat_service
 from app.services.telemetry_service import (
     execution_trace,
+    increment_counter,
     measure_stage,
     set_outcome,
 )
@@ -39,6 +42,7 @@ class ChatRequest(SessionRequest):
     query: str = Field(..., min_length=1)
     top_k: int = Field(default=3, ge=1, le=10)
     session_id: str | None = None
+    execution_mode: Literal["multi_agent", "standard"] = "multi_agent"
 
     @field_validator("query")
     @classmethod
@@ -174,17 +178,28 @@ def chat(request: ChatRequest):
             else "All Enterprise Knowledge"
         )
 
-        # Execute the existing retrieval and generation pipeline.
-        result = generate_rag_answer(
-            request.query,
-            top_k=request.top_k,
-            document_id=request.document_id,
-        )
+        # Execute the selected retrieval and generation pipeline.
+        if request.execution_mode == "multi_agent":
+            increment_counter("multi_agent_requests")
+            result = execute_multi_agent(
+                request.query,
+                top_k=request.top_k,
+                document_id=request.document_id,
+            )
+        else:
+            increment_counter("standard_requests")
+            result = generate_rag_answer(
+                request.query,
+                top_k=request.top_k,
+                document_id=request.document_id,
+            )
 
         response = {
             "query": request.query,
             "answer": result["answer"],
             "sources": result["sources"],
+            "execution_mode": request.execution_mode,
+            "orchestration": result.get("orchestration"),
         }
 
         # Persist only when a session is provided.
@@ -199,6 +214,8 @@ def chat(request: ChatRequest):
                         sources=result["sources"],
                         document_id=request.document_id,
                         scope_label=scope_label,
+                        execution_mode=request.execution_mode,
+                        orchestration=result.get("orchestration"),
                     )
 
             except KeyError:

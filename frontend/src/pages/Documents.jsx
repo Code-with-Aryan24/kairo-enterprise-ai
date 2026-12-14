@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { FileText, Upload, Search, Trash2, RefreshCw } from "lucide-react";
 import PageHeader from "../components/common/PageHeader";
-import { getDocuments, getDocument, uploadDocument, deleteDocument } from "../services/api";
+import { getDocuments, getDocument, uploadDocument, deleteDocument, updateDocumentDomains } from "../services/api";
+
+const DEPARTMENTS = { hr: "HR", finance: "Finance", it: "IT", sap: "SAP" };
+
+function DomainBadges({ domains = [] }) {
+  return <div className="flex flex-wrap gap-1">
+    {domains.length ? domains.map(domain => <span key={domain} className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">{DEPARTMENTS[domain] || domain}</span>) : <span className="text-xs text-slate-500">Unclassified</span>}
+  </div>;
+}
 
 function formatSize(bytes) {
   if (!Number.isFinite(bytes)) return "Unknown";
@@ -15,6 +23,8 @@ function formatDate(value) {
 function Documents() {
   const [documents, setDocuments] = useState([]);
   const [search, setSearch] = useState("");
+  const [domainFilter, setDomainFilter] = useState("all");
+  const [draftDomains, setDraftDomains] = useState([]);
   const [busy, setBusy] = useState("Loading documents...");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -69,9 +79,28 @@ function Documents() {
       await refresh();
     });
   }
+  function openDetails(id) {
+    run("Loading details...", async () => {
+      const doc = await getDocument(id);
+      setDetails(doc);
+      setDraftDomains(doc.domains || []);
+    });
+  }
+
+  function saveDomains() {
+    if (!details || busy) return;
+    run("Saving departments...", async () => {
+      const updated = await updateDocumentDomains(details.document_id, draftDomains);
+      setDetails(updated);
+      setDraftDomains(updated.domains || []);
+      setDocuments(current => current.map(doc => doc.document_id === updated.document_id ? updated : doc));
+      setNotice("Document departments updated successfully.");
+    });
+  }
+
   const indexed = documents.filter(d => d.indexed);
   const chunks = indexed.reduce((sum, d) => sum + (Number(d.chunk_count) || 0), 0);
-  const filtered = documents.filter(d => (d.filename || "").toLowerCase().includes(search.trim().toLowerCase()));
+  const filtered = documents.filter(d => (d.filename || "").toLowerCase().includes(search.trim().toLowerCase()) && (domainFilter === "all" || (domainFilter === "unclassified" ? !(d.domains || []).length : (d.domains || []).includes(domainFilter))));
   const buttonStyle = "inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed";
 
   return (
@@ -90,6 +119,11 @@ function Documents() {
             <Search size={18} className="text-slate-400" />
             <input aria-label="Search documents" placeholder="Search documents..." value={search} onChange={e => setSearch(e.target.value)} className="w-full py-2 text-sm outline-none" />
           </div>
+          <select aria-label="Filter by department" value={domainFilter} onChange={e => setDomainFilter(e.target.value)} className={buttonStyle}>
+            <option value="all">All departments</option>
+            <option value="unclassified">Unclassified</option>
+            {Object.entries(DEPARTMENTS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
           <button type="button" disabled={!!busy} className={buttonStyle} onClick={() => run("Refreshing...", refresh)}><RefreshCw size={16} /> Refresh</button>
           <label className={`inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white ${busy ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:bg-blue-700"}`}>
             <Upload size={16} /> Upload PDF
@@ -104,22 +138,35 @@ function Documents() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-slate-500"><tr>{["Document", "Status", "Pages", "Chunks", "Size", "Uploaded", "Actions"].map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+            <thead className="text-xs text-slate-500"><tr>{["Document", "Departments", "Status", "Pages", "Chunks", "Size", "Uploaded", "Actions"].map(h => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">
               {filtered.map(doc => <tr key={doc.document_id} className="hover:bg-slate-50">
-                <td className="min-w-48 px-4 py-3"><button disabled={!!busy} type="button" onClick={() => run("Loading details...", async () => setDetails(await getDocument(doc.document_id)))} className="flex items-center gap-2 text-left font-medium text-blue-700 hover:underline disabled:opacity-50"><FileText size={17} className="shrink-0" />{doc.filename}</button></td>
+                <td className="min-w-48 px-4 py-3"><button disabled={!!busy} type="button" onClick={() => openDetails(doc.document_id)} className="flex items-center gap-2 text-left font-medium text-blue-700 hover:underline disabled:opacity-50"><FileText size={17} className="shrink-0" />{doc.filename}</button></td>
+                <td className="px-4 py-3"><DomainBadges domains={doc.domains || []} /></td>
                 <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-full px-2 py-1 text-xs ${doc.indexed ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{doc.indexed ? "Indexed" : "Not indexed"}</span></td>
                 <td className="px-4 py-3">{doc.page_count ?? "—"}</td><td className="px-4 py-3">{doc.chunk_count ?? "—"}</td><td className="whitespace-nowrap px-4 py-3">{formatSize(doc.size_bytes)}</td><td className="whitespace-nowrap px-4 py-3">{formatDate(doc.uploaded_at)}</td>
                 <td className="px-4 py-3"><button type="button" disabled={!!busy} aria-label={`Delete ${doc.filename}`} onClick={() => setPendingDelete(doc)} className="rounded-lg p-2 text-red-600 hover:bg-red-50 disabled:opacity-50"><Trash2 size={17} /></button></td>
               </tr>)}
             </tbody>
           </table>
-          {!filtered.length && !busy && <p className="p-8 text-center text-sm text-slate-500">{error ? "Unable to display documents. Try Refresh." : search ? "No matching documents." : "No documents yet. Upload a PDF to get started."}</p>}
+          {!filtered.length && !busy && <p className="p-8 text-center text-sm text-slate-500">{error ? "Unable to display documents. Try Refresh." : (search || domainFilter !== "all") ? "No matching documents." : "No documents yet. Upload a PDF to get started."}</p>}
         </div>
       </div>
       {details && <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-slate-900">Document details</h2><button type="button" className={buttonStyle} onClick={() => setDetails(null)}>Close</button></div>
+        <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-slate-900">Document details</h2><button type="button" disabled={!!busy} className={buttonStyle} onClick={() => setDetails(null)}>Close</button></div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">{[["Filename", details.filename], ["Document ID", details.document_id], ["Status", details.status], ["Indexed", details.indexed ? "Yes" : "No"], ["Pages", details.page_count ?? "Unknown"], ["Chunks", details.chunk_count ?? "Unknown"], ["Size", formatSize(details.size_bytes)], ["Uploaded", formatDate(details.uploaded_at)], ["Embedding model", details.embedding_model ?? "Unknown"]].map(([label,value]) => <div key={label}><dt className="text-slate-500">{label}</dt><dd className="break-all font-medium text-slate-800">{value}</dd></div>)}</dl>
+        <div className="mt-5 border-t border-slate-200 pt-4">
+          <fieldset disabled={!!busy}>
+            <legend className="font-semibold text-slate-900">Department classification</legend>
+            <p className="mt-1 text-sm text-slate-500">Select all relevant departments. Leave empty for unclassified knowledge. Tags guide retrieval, not access permissions.</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {Object.entries(DEPARTMENTS).map(([id, name]) => <label key={id} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+                <input type="checkbox" checked={draftDomains.includes(id)} onChange={e => setDraftDomains(current => e.target.checked ? [...current, id] : current.filter(domain => domain !== id))} />{name}
+              </label>)}
+            </div>
+          </fieldset>
+          <button type="button" disabled={!!busy || (draftDomains.length === (details.domains || []).length && draftDomains.every(domain => (details.domains || []).includes(domain)))} onClick={saveDomains} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">Save departments</button>
+        </div>
       </section>}
       {pendingDelete && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
         <section role="alertdialog" aria-modal="true" aria-labelledby="delete-title" className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">

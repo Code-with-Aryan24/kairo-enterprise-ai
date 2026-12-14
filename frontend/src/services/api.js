@@ -1,4 +1,3 @@
-
 const BASE_URL = "http://127.0.0.1:8000";
 
 async function request(path, options, fallback) {
@@ -63,16 +62,18 @@ export function deleteDocument(id) {
   );
 }
 
-// Chat with KAIRO
+// Chat with KAIRO - Sprint 6.6.2
 export function chatWithKairo(
   query,
   topK = 3,
   documentId = null,
-  sessionId = null
+  sessionId = null,
+  executionMode = "multi_agent"
 ) {
   const payload = {
     query,
     top_k: topK,
+    execution_mode: executionMode,
   };
 
   if (documentId !== null) {
@@ -142,11 +143,26 @@ export function deleteChatSession(sessionId) {
   );
 }
 
-// AI Execution Analytics — Sprint 5.4
+// AI Execution Analytics - Sprint 5.4
 export function getAnalyticsSummary() {
   return request(
     "/api/analytics/summary",
     {},
     "Failed to load AI execution analytics."
+  );
+}
+
+// Update document department classification - Sprint 6.6.1
+export function updateDocumentDomains(id, domains) {
+  return request(
+    `/api/documents/${encodeURIComponent(id)}/domains`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ domains }),
+    },
+    "Failed to update document departments."
   );
 }

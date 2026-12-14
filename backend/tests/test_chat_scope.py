@@ -1,4 +1,3 @@
-
 from unittest.mock import Mock
 
 import pytest
@@ -43,6 +42,11 @@ def setup_chat(monkeypatch):
     monkeypatch.setattr(
         chat_api, "generate_rag_answer", generator
     )
+
+    monkeypatch.setattr(
+        chat_api, "execute_multi_agent", generator
+    )
+
     monkeypatch.setattr(
         chat_api, "get_document", lookup
     )

@@ -25,10 +25,12 @@ from app.services.telemetry_service import (
 
 load_dotenv()
 
-MODEL_NAME = "gemini-3.6-flash"
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 MAX_API_ATTEMPTS = 3
 MAX_ANSWER_ATTEMPTS = 2
+API_TIMEOUT_MS = 20_000
+GENERATION_BUDGET_SECONDS = 60
 
 RETRYABLE_API_CODES = {
     "408",
@@ -301,7 +303,14 @@ def generate_answer(
             "GEMINI_API_KEY is not configured."
         )
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=API_TIMEOUT_MS,
+            retry_options=types.HttpRetryOptions(attempts=1),
+        ),
+    )
+    deadline = time.monotonic() + GENERATION_BUDGET_SECONDS
 
     previous_answer = ""
 
@@ -319,6 +328,16 @@ def generate_answer(
         # Retry temporary API and network failures.
         for api_attempt in range(MAX_API_ATTEMPTS):
 
+            remaining_seconds = deadline - time.monotonic()
+            if remaining_seconds <= 0:
+                raise GeminiUnavailableError(
+                    "Generation time budget exhausted."
+                )
+
+            attempt_timeout_ms = max(
+                1, min(API_TIMEOUT_MS, int(remaining_seconds * 1000))
+            )
+
             try:
                 increment_counter("api_attempts")
                 if api_attempt > 0:
@@ -333,6 +352,13 @@ def generate_answer(
                         max_output_tokens=4000,
                         response_mime_type="application/json",
                         response_schema=GENERATION_RESPONSE_SCHEMA,
+                        automatic_function_calling=(
+                            types.AutomaticFunctionCallingConfig(disable=True)
+                        ),
+                        http_options=types.HttpOptions(
+                            timeout=attempt_timeout_ms,
+                            retry_options=types.HttpRetryOptions(attempts=1),
+                        ),
                     ),
                 )
 
@@ -361,7 +387,7 @@ def generate_answer(
                         "shortly."
                     ) from exc
 
-                time.sleep(2 ** api_attempt)
+                time.sleep(min(2 ** api_attempt, max(0, deadline - time.monotonic())))
 
             except (
                 httpx.TimeoutException,
@@ -381,7 +407,7 @@ def generate_answer(
                         "Please try again shortly."
                     ) from exc
 
-                time.sleep(2 ** api_attempt)
+                time.sleep(min(2 ** api_attempt, max(0, deadline - time.monotonic())))
 
         if response is None:
             raise GeminiUnavailableError(
@@ -508,12 +534,12 @@ def build_supporting_sources(
     return list(grouped_sources.values())
 
 
+
 def generate_rag_answer(
     query: str,
     top_k: int = 3,
     document_id: str | None = None,
 ):
-
     from app.services.retrieval_service import retrieve
 
     contexts = retrieve(
@@ -521,6 +547,15 @@ def generate_rag_answer(
         top_k=top_k,
         document_id=document_id,
     )
+
+    return generate_from_contexts(query, contexts)
+
+
+def generate_from_contexts(
+    query: str,
+    contexts: List[Dict],
+):
+
 
     # No relevant context retrieved.
     if not contexts:

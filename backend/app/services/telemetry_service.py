@@ -17,11 +17,14 @@ logger = logging.getLogger(__name__)
 DB_PATH = Path("storage/telemetry.db")
 
 
+
 ALLOWED_STAGES = {
     "retrieval",
     "generation",
     "citation_validation",
     "persistence",
+    "orchestration",
+    "evidence_consolidation",
 }
 
 ALLOWED_COUNTERS = {
@@ -38,7 +41,15 @@ ALLOWED_COUNTERS = {
     "generated_claims",
     "accepted_claims",
     "rejected_claims",
+    "selected_agents",
+    "executed_agents",
+    "agent_fallbacks",
+    "duplicate_chunks_removed",
+    "consolidated_chunks",
+    "multi_agent_requests",
+    "standard_requests",
 }
+
 
 ALLOWED_OUTCOMES = {
     "completed",

@@ -284,7 +284,7 @@ MONTH_PATTERN = (
 )
 
 DATE_RANGE_PATTERN = re.compile(
-    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-Ã¢â‚¬â€œ]\s*"
+    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“]\s*"
     rf"(?:(?:{MONTH_PATTERN})\s+\d{{4}}|Present|Current)\b",
     re.IGNORECASE,
 )
@@ -381,6 +381,7 @@ def _retrieve_single(
     top_k=3,
     min_score=0.20,
     document_id=None,
+    document_ids=None,
 ):
     """
     Uses normal relevance filtering first. For employment-history
@@ -408,16 +409,12 @@ def _retrieve_single(
     chunks = load_chunks()
     idf_weights = build_idf_weights(chunks)
 
-    # Apply document filtering before ranking.
+    # Restrict candidates before scoring and evidence expansion.
     if document_id is not None:
-        chunks = [
-            chunk
-            for chunk in chunks
-            if chunk["document_id"] == document_id
-        ]
-
-        print(f"Document filter enabled: {document_id}")
-        print(f"Chunks in selected document: {len(chunks)}")
+        chunks = [c for c in chunks if c["document_id"] == document_id]
+    elif document_ids is not None:
+        allowed = set(document_ids)
+        chunks = [c for c in chunks if c["document_id"] in allowed]
 
     scored_chunks = []
 
@@ -597,18 +594,31 @@ def split_query(query):
     return [part.strip().rstrip("?, ") + "?" for part in parts]
 
 
-def retrieve(query, top_k=3, min_score=0.20, document_id=None):
+def retrieve(query, top_k=3, min_score=0.20, document_id=None, *, document_ids=None):
     """Retrieve bounded contexts and record execution metrics."""
     with measure_stage("retrieval"):
         if not isinstance(query, str) or not query.strip() or top_k < 1:
             return []
+        if document_id is not None and document_ids is not None:
+            raise ValueError("Use document_id or document_ids, not both.")
+        if document_ids is not None:
+            if isinstance(document_ids, str):
+                raise TypeError("document_ids must be a collection of IDs.")
+            document_ids = frozenset(document_ids)
+            if not document_ids:
+                return []
+        def retrieve_part(part):
+            if document_ids is None:
+                return _retrieve_single(part, top_k, min_score, document_id)
+            return _retrieve_single(part, top_k, min_score, document_ids=document_ids)
+
         parts = split_query(query) if top_k >= 2 else [query]
         increment_counter("subqueries", len(parts))
         if len(parts) == 1:
-            results = _retrieve_single(query, top_k, min_score, document_id)
+            results = retrieve_part(query)
         else:
             ranked_lists = [
-                _retrieve_single(part, top_k, min_score, document_id)
+                retrieve_part(part)
                 for part in parts
             ]
             results = []

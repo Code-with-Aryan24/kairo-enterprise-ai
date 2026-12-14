@@ -1,4 +1,3 @@
-
 from unittest.mock import Mock
 
 import pytest
@@ -39,6 +38,13 @@ def environment(tmp_path, monkeypatch):
         "generate_rag_answer",
         generator,
     )
+
+    monkeypatch.setattr(
+        chat_api,
+        "execute_multi_agent",
+        generator,
+    )
+
 
     def mock_get_document(document_id):
         if document_id == "indexed-doc":

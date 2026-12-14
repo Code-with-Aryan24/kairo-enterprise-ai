@@ -11,6 +11,7 @@ import pymupdf
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from starlette.concurrency import run_in_threadpool
 from app.services.document_service import process_document
+from pydantic import BaseModel, field_validator
 
 router = APIRouter(prefix='/api/documents', tags=['Documents'])
 STORAGE_DIR = Path('storage/documents')
@@ -69,6 +70,7 @@ def describe(doc):
     result['indexed'] = document_paths(doc)[0].is_file() and bool(doc.get('chunk_count', 0))
     result.setdefault('page_count', None)
     result.setdefault('uploaded_at', None)
+    result.setdefault('domains', [])
     return result
 
 
@@ -197,3 +199,49 @@ def delete_document(document_id: str):
                 cleanup_pending = True
                 logger.error('Deletion cleanup failed for document %s', document_id)
         return {'document_id': document_id, 'deleted': True, 'cleanup_pending': cleanup_pending}
+
+ALLOWED_DOMAINS = {"hr", "finance", "it", "sap"}
+
+
+class DocumentDomainsRequest(BaseModel):
+    domains: list[str]
+
+    @field_validator("domains")
+    @classmethod
+    def validate_domains(cls, values):
+        normalized = []
+
+        for value in values:
+            domain = value.strip().lower()
+
+            if domain not in ALLOWED_DOMAINS:
+                raise ValueError(
+                    f"Unsupported domain: {domain}"
+                )
+
+            if domain not in normalized:
+                normalized.append(domain)
+
+        return normalized
+
+
+@router.patch("/{document_id}/domains")
+def update_document_domains(
+    document_id: str,
+    request: DocumentDomainsRequest,
+):
+    with LOCK:
+        documents = load_registry()
+
+        for document in documents:
+            if document["document_id"] == document_id:
+                document["domains"] = request.domains
+
+                save_registry(documents)
+
+                return describe(document)
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found.",
+        )
