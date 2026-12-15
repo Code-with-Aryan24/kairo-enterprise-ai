@@ -1,46 +1,373 @@
-const names = { hr: "HR", finance: "Finance", it: "IT", sap: "SAP", general: "General" };
+
+const names = {
+  hr: "HR",
+  finance: "Finance",
+  it: "IT",
+  sap: "SAP",
+  general: "General",
+};
+
+const decisionLabels = {
+  agreement: "Keyword and ML agreement",
+  ml: "ML-based semantic routing",
+  keyword: "Keyword-based routing",
+  combined: "Combined keyword and ML routing",
+  domain_limit: "General routing - domain limit exceeded",
+  keyword_fallback: "Keyword fallback - ML unavailable",
+};
+
+const strategyLabels = {
+  hybrid: "Hybrid routing",
+  weighted_keyword: "Weighted keyword routing",
+  document_scope: "Explicit document scope",
+};
+
+function AgentBadges({ agents = [] }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {agents.length ? (
+        agents.map((id) => (
+          <span
+            key={id}
+            className="rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-700"
+          >
+            {names[id] || id} Agent
+          </span>
+        ))
+      ) : (
+        <span className="text-slate-500">
+          Not available
+        </span>
+      )}
+    </div>
+  );
+}
+
+function HybridRoutingInsights({ info }) {
+  const probabilities = info.ml_probabilities || {};
+  const threshold = info.ml_threshold;
+
+  const hasScores = Object.values(probabilities).some(
+    (score) => Number.isFinite(score)
+  );
+
+  return (
+    <section className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-semibold text-slate-900">
+          Hybrid routing analysis
+        </h3>
+
+        <span className="rounded-md bg-blue-100 px-2 py-1 font-medium text-blue-700">
+          Keyword + ML
+        </span>
+      </div>
+
+      {/* Independent routing decisions */}
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+
+        <div className="rounded-lg border border-slate-200 bg-white p-3">
+          <p className="font-medium text-slate-600">
+            Keyword-based selection
+          </p>
+
+          <AgentBadges agents={info.keyword_agents || []} />
+        </div>
+
+        <div className="rounded-lg border border-slate-200 bg-white p-3">
+          <p className="font-medium text-slate-600">
+            ML-based selection
+          </p>
+
+          <AgentBadges agents={info.ml_agents || []} />
+        </div>
+
+      </div>
+
+      {/* Semantic classification scores */}
+      {hasScores && (
+        <div className="mt-4">
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-semibold text-slate-800">
+              Semantic classification scores
+            </h4>
+
+            {Number.isFinite(threshold) && (
+              <span className="text-slate-500">
+                Threshold: {(threshold * 100).toFixed(0)}%
+              </span>
+            )}
+          </div>
+
+          <div className="mt-3 space-y-3">
+            {["hr", "finance", "it", "sap"].map((domain) => {
+              const score = probabilities[domain];
+
+              if (!Number.isFinite(score)) return null;
+
+              const percentage = Math.max(
+                0,
+                Math.min(100, score * 100)
+              );
+
+              const selected =
+                Number.isFinite(threshold) &&
+                score >= threshold;
+
+              return (
+                <div key={domain}>
+
+                  <div className="mb-1 flex items-center justify-between gap-2">
+                    <span className="font-medium text-slate-700">
+                      {names[domain]}
+                    </span>
+
+                    <span className="text-slate-600">
+                      {percentage.toFixed(1)}%
+                    </span>
+                  </div>
+
+                  <div
+                    role="progressbar"
+                    aria-label={`${names[domain]} semantic score`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Number(percentage.toFixed(1))}
+                    className="relative h-2 overflow-hidden rounded-full bg-slate-200"
+                  >
+
+                    <div
+                      className={`h-full rounded-full ${
+                        selected
+                          ? "bg-blue-600"
+                          : "bg-slate-400"
+                      }`}
+                      style={{
+                        width: `${percentage}%`,
+                      }}
+                    />
+
+                    {Number.isFinite(threshold) && (
+                      <div
+                        className="absolute inset-y-0 w-px bg-slate-700"
+                        style={{
+                          left: `${threshold * 100}%`,
+                        }}
+                      />
+                    )}
+
+                  </div>
+
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="mt-3 leading-5 text-slate-500">
+            Scores above or equal to the threshold are
+            eligible for ML selection. Final routing also
+            considers keyword evidence and agent limits.
+            Scores are not calibrated confidence estimates.
+          </p>
+
+        </div>
+      )}
+
+      {/* Final routing decision */}
+      <div className="mt-4 border-t border-slate-200 pt-3">
+
+        <p className="font-semibold text-slate-900">
+          Final routing decision
+        </p>
+
+        <AgentBadges agents={info.selected_agents || []} />
+
+        <p className="mt-2 font-medium text-blue-700">
+          {decisionLabels[info.decision_source] ||
+            info.decision_source ||
+            "Decision source unavailable"}
+        </p>
+
+        {info.reason && (
+          <p className="mt-1 leading-5 text-slate-600">
+            {info.reason}
+          </p>
+        )}
+
+        {info.routing_fallback_used && (
+          <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-2 text-amber-800">
+            ML routing was unavailable. KAIRO continued
+            using deterministic keyword routing.
+          </div>
+        )}
+
+      </div>
+
+    </section>
+  );
+}
 
 export default function AgentInsights({ data }) {
+
   if (!data) return null;
+
   if (data.execution_mode === "standard") {
-    return <p className="mt-3 text-xs text-slate-500">Standard RAG execution</p>;
+    return (
+      <p className="mt-3 text-xs text-slate-500">
+        Standard RAG execution
+      </p>
+    );
   }
+
   const info = data.orchestration;
+
   if (!info) return null;
+
   const evidence = info.evidence || {};
   const agents = info.agents || [];
-  const removed = evidence.retrieved_count > 0
-    ? Math.round(100 * evidence.duplicates_removed / evidence.retrieved_count) : 0;
+
+  const removed =
+    evidence.retrieved_count > 0
+      ? Math.round(
+          100 *
+            (evidence.duplicates_removed || 0) /
+            evidence.retrieved_count
+        )
+      : 0;
+
   return (
     <details className="mt-4 rounded-lg border border-slate-200 bg-white p-3 text-xs">
+
       <summary className="cursor-pointer font-semibold text-blue-700">
-        Execution insights · {agents.length} agent{agents.length === 1 ? "" : "s"}
+        Execution insights {"\u00B7"} {agents.length} agent
+        {agents.length === 1 ? "" : "s"}
       </summary>
-      <p className="mt-3 font-medium text-slate-700">{info.reason}</p>
-      <p className="mt-1 text-slate-500">Strategy: {info.strategy}</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {agents.map(agent => (
-          <div key={agent.agent_id} className="rounded-lg border border-slate-200 p-3">
-            <p className="font-semibold">{names[agent.agent_id] || agent.agent_id} Agent</p>
-            {info.routing_scores?.[agent.agent_id] != null && <p className="mt-1">Routing score: {info.routing_scores[agent.agent_id]}</p>}
-            <p className="mt-1">Retrieved chunks: {agent.retrieved_chunks}</p>
-            <p>Eligible documents: {agent.eligible_document_count ?? "All indexed documents"}</p>
-            <p className={agent.fallback_used ? "mt-1 text-amber-700" : "mt-1 text-slate-500"}>
-              {agent.fallback_used ? `Fallback: ${agent.fallback_reason || "Broader retrieval"}` : "No fallback required"}
+
+      <p className="mt-3 font-medium text-slate-700">
+        {info.reason}
+      </p>
+
+      <p className="mt-1 text-slate-500">
+        Strategy: {strategyLabels[info.strategy] || info.strategy}
+      </p>
+
+      {/* New hybrid routing transparency */}
+      {info.strategy === "hybrid" && (
+        <HybridRoutingInsights info={info} />
+      )}
+
+      {/* Explicit document scope */}
+      {info.strategy === "document_scope" && (
+        <div className="mt-3 rounded-lg border border-blue-100 bg-blue-50 p-3 text-blue-700">
+          Hybrid routing bypassed because a specific
+          document was selected. Retrieval remains
+          restricted to that document.
+        </div>
+      )}
+
+      {/* Existing agent execution insights */}
+      <h3 className="mt-4 font-semibold text-slate-800">
+        Agent execution
+      </h3>
+
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+
+        {agents.map((agent) => (
+          <div
+            key={agent.agent_id}
+            className="rounded-lg border border-slate-200 p-3"
+          >
+
+            <p className="font-semibold">
+              {names[agent.agent_id] || agent.agent_id} Agent
             </p>
+
+            {info.routing_scores?.[agent.agent_id] != null && (
+              <p className="mt-1">
+                Keyword routing score:{" "}
+                {info.routing_scores[agent.agent_id]}
+              </p>
+            )}
+
+            <p className="mt-1">
+              Retrieved chunks: {agent.retrieved_chunks}
+            </p>
+
+            <p>
+              Eligible documents:{" "}
+              {agent.eligible_document_count ??
+                "All indexed documents"}
+            </p>
+
+            <p
+              className={
+                agent.fallback_used
+                  ? "mt-1 text-amber-700"
+                  : "mt-1 text-slate-500"
+              }
+            >
+              {agent.fallback_used
+                ? `Fallback: ${
+                    agent.fallback_reason ||
+                    "Broader retrieval"
+                  }`
+                : "No fallback required"}
+            </p>
+
           </div>
         ))}
+
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[["Retrieved", evidence.retrieved_count], ["Unique", evidence.unique_count], ["Duplicates removed", evidence.duplicates_removed], ["Final context", evidence.final_context_count]].map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-slate-50 p-2">
-            <p className="text-slate-500">{label}</p>
-            <p className="mt-1 text-lg font-semibold">{value ?? "—"}</p>
+
+      {/* Existing evidence consolidation insights */}
+      <h3 className="mt-4 font-semibold text-slate-800">
+        Evidence consolidation
+      </h3>
+
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+
+        {[
+          ["Retrieved", evidence.retrieved_count],
+          ["Unique", evidence.unique_count],
+          ["Duplicates removed", evidence.duplicates_removed],
+          ["Final context", evidence.final_context_count],
+        ].map(([label, value]) => (
+          <div
+            key={label}
+            className="rounded-lg bg-slate-50 p-2"
+          >
+
+            <p className="text-slate-500">
+              {label}
+            </p>
+
+            <p className="mt-1 text-lg font-semibold">
+              {value ?? "-"}
+            </p>
+
           </div>
         ))}
+
       </div>
-      <p className="mt-3 text-slate-600">{removed}% duplicate entries removed · Context budget: {evidence.final_context_count}/{info.context_budget}</p>
-      <p className="mt-1 text-slate-500">Routing scores are keyword weights, not confidence probabilities.</p>
+
+      <p className="mt-3 text-slate-600">
+        {removed}% duplicate entries removed
+        {" \u00B7 "}
+        Context budget:{" "}
+        {evidence.final_context_count ?? "-"}
+        /
+        {info.context_budget ?? "-"}
+      </p>
+
+      <p className="mt-1 leading-5 text-slate-500">
+        Keyword routing scores represent weighted keyword
+        matches, not confidence probabilities.
+        Retrieval fallback and routing fallback are
+        independent mechanisms.
+      </p>
+
     </details>
   );
 }

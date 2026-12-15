@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { FileText, Upload, Search, Trash2, RefreshCw } from "lucide-react";
 import PageHeader from "../components/common/PageHeader";
-import { getDocuments, getDocument, uploadDocument, deleteDocument, updateDocumentDomains } from "../services/api";
+import { getDocuments, getDocument, uploadDocument, deleteDocument, updateDocumentDomains, classifyDocument } from "../services/api";
 
 const DEPARTMENTS = { hr: "HR", finance: "Finance", it: "IT", sap: "SAP" };
 
@@ -98,6 +98,20 @@ function Documents() {
     });
   }
 
+  function generateSuggestions() {
+    if (!details?.indexed || busy) return;
+    run("Generating department suggestions...", async () => {
+      const updated = await classifyDocument(details.document_id);
+      setDetails(updated);
+      setDocuments(current => current.map(doc => doc.document_id === updated.document_id ? updated : doc));
+      setNotice("Department suggestions updated. Review before saving.");
+    });
+  }
+
+  const classification = details?.classification;
+  const suggestions = (classification?.suggested_domains || []).filter(id => Object.hasOwn(DEPARTMENTS, id));
+  const hasNewSuggestions = suggestions.some(id => !draftDomains.includes(id));
+
   const indexed = documents.filter(d => d.indexed);
   const chunks = indexed.reduce((sum, d) => sum + (Number(d.chunk_count) || 0), 0);
   const filtered = documents.filter(d => (d.filename || "").toLowerCase().includes(search.trim().toLowerCase()) && (domainFilter === "all" || (domainFilter === "unclassified" ? !(d.domains || []).length : (d.domains || []).includes(domainFilter))));
@@ -156,6 +170,27 @@ function Documents() {
         <div className="flex items-center justify-between gap-3"><h2 className="font-semibold text-slate-900">Document details</h2><button type="button" disabled={!!busy} className={buttonStyle} onClick={() => setDetails(null)}>Close</button></div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">{[["Filename", details.filename], ["Document ID", details.document_id], ["Status", details.status], ["Indexed", details.indexed ? "Yes" : "No"], ["Pages", details.page_count ?? "Unknown"], ["Chunks", details.chunk_count ?? "Unknown"], ["Size", formatSize(details.size_bytes)], ["Uploaded", formatDate(details.uploaded_at)], ["Embedding model", details.embedding_model ?? "Unknown"]].map(([label,value]) => <div key={label}><dt className="text-slate-500">{label}</dt><dd className="break-all font-medium text-slate-800">{value}</dd></div>)}</dl>
         <div className="mt-5 border-t border-slate-200 pt-4">
+          <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-semibold text-slate-900">AI-suggested departments</h3>
+              <button type="button" disabled={!!busy || !details.indexed} className={buttonStyle} onClick={generateSuggestions}>
+                <RefreshCw size={16} /> {classification?.status === "completed" ? "Refresh suggestions" : "Generate suggestions"}
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Experimental classifier scores, not validated confidence. Suggestions do not affect retrieval until saved as departments.</p>
+            {!details.indexed ? <p className="mt-3 text-sm text-slate-500">Document must be indexed first.</p> :
+              classification?.status === "completed" ? <>
+                <p className="mt-3 text-xs text-slate-500">{classification.analysed_chunks} chunks analysed · Threshold {Math.round(classification.threshold * 100)}%</p>
+                {suggestions.length ? <div className="mt-3 space-y-2">
+                  {suggestions.map(id => <div key={id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-medium text-slate-800">{DEPARTMENTS[id]}</span>
+                    <span className="text-slate-600">Score {(classification.domain_scores[id] * 100).toFixed(1)}% · {classification.supporting_chunks[id]} supporting chunks</span>
+                  </div>)}
+                  <button type="button" disabled={!!busy || !hasNewSuggestions} className={buttonStyle} onClick={() => setDraftDomains(current => [...new Set([...current, ...suggestions])])}>Add suggestions to selection</button>
+                  {!hasNewSuggestions && <p className="text-xs text-slate-500">All suggested departments are already selected.</p>}
+                </div> : <p className="mt-3 text-sm text-slate-500">No departments reached the suggestion threshold.</p>}
+              </> : <p className="mt-3 text-sm text-slate-500">{classification?.status === "unavailable" ? "Classification unavailable. Try generating suggestions again." : "No suggestions generated yet."}</p>}
+          </div>
           <fieldset disabled={!!busy}>
             <legend className="font-semibold text-slate-900">Department classification</legend>
             <p className="mt-1 text-sm text-slate-500">Select all relevant departments. Leave empty for unclassified knowledge. Tags guide retrieval, not access permissions.</p>

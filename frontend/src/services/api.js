@@ -1,3 +1,4 @@
+
 const BASE_URL = "http://127.0.0.1:8000";
 
 async function request(path, options, fallback) {
@@ -14,6 +15,7 @@ async function request(path, options, fallback) {
   return response.json();
 }
 
+
 // System information
 export function getSystemInfo() {
   return request(
@@ -22,6 +24,7 @@ export function getSystemInfo() {
     "Unable to connect to KAIRO backend."
   );
 }
+
 
 // Upload document
 export function uploadDocument(file) {
@@ -35,6 +38,7 @@ export function uploadDocument(file) {
   );
 }
 
+
 // List all documents
 export function getDocuments() {
   return request(
@@ -43,6 +47,7 @@ export function getDocuments() {
     "Failed to load documents."
   );
 }
+
 
 // Get individual document details
 export function getDocument(id) {
@@ -53,6 +58,7 @@ export function getDocument(id) {
   );
 }
 
+
 // Delete document
 export function deleteDocument(id) {
   return request(
@@ -61,6 +67,7 @@ export function deleteDocument(id) {
     "Failed to delete document."
   );
 }
+
 
 // Chat with KAIRO - Sprint 6.6.2
 export function chatWithKairo(
@@ -97,6 +104,7 @@ export function chatWithKairo(
   );
 }
 
+
 // Create chat session
 export function createChatSession(documentId = null) {
   return request(
@@ -114,6 +122,7 @@ export function createChatSession(documentId = null) {
   );
 }
 
+
 // List chat sessions
 export function getChatSessions() {
   return request(
@@ -123,6 +132,7 @@ export function getChatSessions() {
   );
 }
 
+
 // Restore chat session
 export function getChatSession(sessionId) {
   return request(
@@ -131,6 +141,7 @@ export function getChatSession(sessionId) {
     "Failed to restore the conversation."
   );
 }
+
 
 // Delete chat session
 export function deleteChatSession(sessionId) {
@@ -143,6 +154,7 @@ export function deleteChatSession(sessionId) {
   );
 }
 
+
 // AI Execution Analytics - Sprint 5.4
 export function getAnalyticsSummary() {
   return request(
@@ -151,6 +163,7 @@ export function getAnalyticsSummary() {
     "Failed to load AI execution analytics."
   );
 }
+
 
 // Update document department classification - Sprint 6.6.1
 export function updateDocumentDomains(id, domains) {
@@ -164,5 +177,17 @@ export function updateDocumentDomains(id, domains) {
       body: JSON.stringify({ domains }),
     },
     "Failed to update document departments."
+  );
+}
+
+
+// AI-assisted document classification - Sprint 7.6.1
+export function classifyDocument(id) {
+  return request(
+    `/api/documents/${encodeURIComponent(id)}/classify`,
+    {
+      method: "POST",
+    },
+    "Failed to generate department suggestions."
   );
 }

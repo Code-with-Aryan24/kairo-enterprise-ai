@@ -1,0 +1,172 @@
+{
+  "dataset_size": 400,
+  "training_samples": 280,
+  "validation_samples": 60,
+  "test_samples": 60,
+  "selected_threshold": 0.55,
+  "deterministic": {
+    "exact_match_accuracy": 0.3333333333333333,
+    "micro_precision": 1.0,
+    "micro_recall": 0.25,
+    "micro_f1": 0.4,
+    "macro_f1": 0.33369755244755245,
+    "cross_domain_accuracy": 0.0,
+    "general_accuracy": 1.0,
+    "per_domain_f1": {
+      "hr": 0.125,
+      "finance": 0.18181818181818182,
+      "it": 0.18181818181818182,
+      "sap": 0.8461538461538461
+    }
+  },
+  "ml": {
+    "exact_match_accuracy": 0.7666666666666667,
+    "micro_precision": 0.8833333333333333,
+    "micro_recall": 0.8833333333333333,
+    "micro_f1": 0.8833333333333333,
+    "macro_f1": 0.8797919588592801,
+    "cross_domain_accuracy": 0.7,
+    "general_accuracy": 0.6,
+    "per_domain_f1": {
+      "hr": 0.9032258064516129,
+      "finance": 0.782608695652174,
+      "it": 0.8333333333333334,
+      "sap": 1.0
+    }
+  },
+  "ml_errors": [
+    {
+      "query": "How do we calculate operating margins?",
+      "expected": [
+        "finance"
+      ],
+      "predicted": [
+        "general"
+      ]
+    },
+    {
+      "query": "How do we track application uptime?",
+      "expected": [
+        "it"
+      ],
+      "predicted": [
+        "general"
+      ]
+    },
+    {
+      "query": "Where are system health dashboards?",
+      "expected": [
+        "it"
+      ],
+      "predicted": [
+        "general"
+      ]
+    },
+    {
+      "query": "What happens when disk usage reaches capacity?",
+      "expected": [
+        "it"
+      ],
+      "predicted": [
+        "general"
+      ]
+    },
+    {
+      "query": "How often must staff complete cyber awareness sessions?",
+      "expected": [
+        "it"
+      ],
+      "predicted": [
+        "hr",
+        "it"
+      ]
+    },
+    {
+      "query": "Is secure computing training mandatory?",
+      "expected": [
+        "it"
+      ],
+      "predicted": [
+        "hr",
+        "it"
+      ]
+    },
+    {
+      "query": "What is a live data connection in SAC?",
+      "expected": [
+        "sap"
+      ],
+      "predicted": [
+        "it",
+        "sap"
+      ]
+    },
+    {
+      "query": "Where is the standard nondisclosure agreement?",
+      "expected": [
+        "general"
+      ],
+      "predicted": [
+        "finance"
+      ]
+    },
+    {
+      "query": "Who reviews commercial contracts?",
+      "expected": [
+        "general"
+      ],
+      "predicted": [
+        "finance"
+      ]
+    },
+    {
+      "query": "What is the dispute resolution procedure?",
+      "expected": [
+        "general"
+      ],
+      "predicted": [
+        "finance"
+      ]
+    },
+    {
+      "query": "Who approves changes to contract terms?",
+      "expected": [
+        "general"
+      ],
+      "predicted": [
+        "finance"
+      ]
+    },
+    {
+      "query": "How do I request a remote shift and a corporate VPN?",
+      "expected": [
+        "hr",
+        "it"
+      ],
+      "predicted": [
+        "it"
+      ]
+    },
+    {
+      "query": "What incident escalation process and SAP transport rollback steps apply?",
+      "expected": [
+        "it",
+        "sap"
+      ],
+      "predicted": [
+        "sap"
+      ]
+    },
+    {
+      "query": "How do we monitor server uptime and SAP Cloud Integration messages?",
+      "expected": [
+        "it",
+        "sap"
+      ],
+      "predicted": [
+        "sap"
+      ]
+    }
+  ],
+  "elapsed_seconds": 1.822
+}

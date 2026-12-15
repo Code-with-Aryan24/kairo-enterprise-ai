@@ -1,0 +1,3582 @@
+[
+  {
+    "query": "How much vacation is available?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_holiday",
+    "split": "train",
+    "id": "Q001"
+  },
+  {
+    "query": "What is my yearly holiday allowance?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_holiday",
+    "split": "train",
+    "id": "Q002"
+  },
+  {
+    "query": "How many vacation days do staff receive?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_holiday",
+    "split": "train",
+    "id": "Q003"
+  },
+  {
+    "query": "Where can I check my holiday entitlement?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_holiday",
+    "split": "train",
+    "id": "Q004"
+  },
+  {
+    "query": "What time away from duties is permitted each year?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_holiday",
+    "split": "train",
+    "id": "Q005"
+  },
+  {
+    "query": "What happens if I fall ill?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_illness",
+    "split": "train",
+    "id": "Q006"
+  },
+  {
+    "query": "Do I need a doctor's note when absent?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_illness",
+    "split": "train",
+    "id": "Q007"
+  },
+  {
+    "query": "Can I stay home when unwell?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_illness",
+    "split": "train",
+    "id": "Q008"
+  },
+  {
+    "query": "How are medical absences recorded?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_illness",
+    "split": "train",
+    "id": "Q009"
+  },
+  {
+    "query": "What are the rules for illness-related absence?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_illness",
+    "split": "train",
+    "id": "Q010"
+  },
+  {
+    "query": "What paperwork must new hires submit?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_joining",
+    "split": "train",
+    "id": "Q011"
+  },
+  {
+    "query": "How does induction work?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_joining",
+    "split": "train",
+    "id": "Q012"
+  },
+  {
+    "query": "What should I bring on my first day?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_joining",
+    "split": "train",
+    "id": "Q013"
+  },
+  {
+    "query": "Who helps new starters settle in?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_joining",
+    "split": "train",
+    "id": "Q014"
+  },
+  {
+    "query": "What happens during employee onboarding?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_joining",
+    "split": "train",
+    "id": "Q015"
+  },
+  {
+    "query": "How do I record my working hours?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_attendance",
+    "split": "train",
+    "id": "Q016"
+  },
+  {
+    "query": "What happens if I arrive late?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_attendance",
+    "split": "train",
+    "id": "Q017"
+  },
+  {
+    "query": "Where do I mark attendance?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_attendance",
+    "split": "train",
+    "id": "Q018"
+  },
+  {
+    "query": "Can I correct a missed clock-in?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_attendance",
+    "split": "train",
+    "id": "Q019"
+  },
+  {
+    "query": "How are shifts and presence recorded?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_attendance",
+    "split": "train",
+    "id": "Q020"
+  },
+  {
+    "query": "How are job candidates shortlisted?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_hiring",
+    "split": "train",
+    "id": "Q021"
+  },
+  {
+    "query": "Who approves a new hire?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_hiring",
+    "split": "train",
+    "id": "Q022"
+  },
+  {
+    "query": "What is the recruitment process?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_hiring",
+    "split": "train",
+    "id": "Q023"
+  },
+  {
+    "query": "How do internal vacancies work?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_hiring",
+    "split": "train",
+    "id": "Q024"
+  },
+  {
+    "query": "Can staff refer applicants?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_hiring",
+    "split": "train",
+    "id": "Q025"
+  },
+  {
+    "query": "What perks come with employment?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_benefits",
+    "split": "train",
+    "id": "Q026"
+  },
+  {
+    "query": "Does the company offer health coverage?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_benefits",
+    "split": "train",
+    "id": "Q027"
+  },
+  {
+    "query": "What employee benefits are available?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_benefits",
+    "split": "train",
+    "id": "Q028"
+  },
+  {
+    "query": "Are dependants covered by workplace insurance?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_benefits",
+    "split": "train",
+    "id": "Q029"
+  },
+  {
+    "query": "Where can I find staff welfare provisions?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_benefits",
+    "split": "train",
+    "id": "Q030"
+  },
+  {
+    "query": "How are appraisals conducted?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_performance",
+    "split": "train",
+    "id": "Q031"
+  },
+  {
+    "query": "When will my manager review my work?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_performance",
+    "split": "train",
+    "id": "Q032"
+  },
+  {
+    "query": "How are promotions decided?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_performance",
+    "split": "train",
+    "id": "Q033"
+  },
+  {
+    "query": "What is the performance review cycle?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_performance",
+    "split": "train",
+    "id": "Q034"
+  },
+  {
+    "query": "Can I challenge my appraisal?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_performance",
+    "split": "train",
+    "id": "Q035"
+  },
+  {
+    "query": "What notice must I give before resigning?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_exit",
+    "split": "train",
+    "id": "Q036"
+  },
+  {
+    "query": "How does offboarding work?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_exit",
+    "split": "train",
+    "id": "Q037"
+  },
+  {
+    "query": "What is the exit interview process?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_exit",
+    "split": "train",
+    "id": "Q038"
+  },
+  {
+    "query": "Who issues a relieving letter?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_exit",
+    "split": "train",
+    "id": "Q039"
+  },
+  {
+    "query": "What happens when I leave the company?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_exit",
+    "split": "train",
+    "id": "Q040"
+  },
+  {
+    "query": "How can I report workplace harassment?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_conduct",
+    "split": "validation",
+    "id": "Q041"
+  },
+  {
+    "query": "What are the rules for professional behaviour?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_conduct",
+    "split": "validation",
+    "id": "Q042"
+  },
+  {
+    "query": "Who handles staff grievances?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_conduct",
+    "split": "validation",
+    "id": "Q043"
+  },
+  {
+    "query": "How do I raise a complaint about a colleague?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_conduct",
+    "split": "validation",
+    "id": "Q044"
+  },
+  {
+    "query": "What disciplinary procedures apply?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_conduct",
+    "split": "validation",
+    "id": "Q045"
+  },
+  {
+    "query": "Can I work from home twice a week?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_flexible",
+    "split": "validation",
+    "id": "Q046"
+  },
+  {
+    "query": "Are flexible working hours allowed?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_flexible",
+    "split": "validation",
+    "id": "Q047"
+  },
+  {
+    "query": "Can I request a different shift?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_flexible",
+    "split": "validation",
+    "id": "Q048"
+  },
+  {
+    "query": "What is the remote working policy?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_flexible",
+    "split": "validation",
+    "id": "Q049"
+  },
+  {
+    "query": "Who approves a hybrid work arrangement?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_flexible",
+    "split": "validation",
+    "id": "Q050"
+  },
+  {
+    "query": "What support is available after childbirth?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_parental",
+    "split": "test",
+    "id": "Q051"
+  },
+  {
+    "query": "Can new fathers take time away?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_parental",
+    "split": "test",
+    "id": "Q052"
+  },
+  {
+    "query": "What are the adoption-related absence rules?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_parental",
+    "split": "test",
+    "id": "Q053"
+  },
+  {
+    "query": "How do returning parents request flexibility?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_parental",
+    "split": "test",
+    "id": "Q054"
+  },
+  {
+    "query": "What is the parental leave entitlement?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_parental",
+    "split": "test",
+    "id": "Q055"
+  },
+  {
+    "query": "Can I attend a professional development workshop?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_learning",
+    "split": "test",
+    "id": "Q056"
+  },
+  {
+    "query": "How are staff training needs identified?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_learning",
+    "split": "test",
+    "id": "Q057"
+  },
+  {
+    "query": "Who approves employee development plans?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_learning",
+    "split": "test",
+    "id": "Q058"
+  },
+  {
+    "query": "Is mentoring available for new graduates?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_learning",
+    "split": "test",
+    "id": "Q059"
+  },
+  {
+    "query": "How do I enroll in internal learning sessions?",
+    "domains": [
+      "hr"
+    ],
+    "group": "hr_learning",
+    "split": "test",
+    "id": "Q060"
+  },
+  {
+    "query": "Can I recover money spent on a business trip?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_travel",
+    "split": "train",
+    "id": "Q061"
+  },
+  {
+    "query": "Which journey costs can be reimbursed?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_travel",
+    "split": "train",
+    "id": "Q062"
+  },
+  {
+    "query": "Are taxi fares covered on official visits?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_travel",
+    "split": "train",
+    "id": "Q063"
+  },
+  {
+    "query": "How do I submit travel receipts?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_travel",
+    "split": "train",
+    "id": "Q064"
+  },
+  {
+    "query": "What travel spending is eligible for repayment?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_travel",
+    "split": "train",
+    "id": "Q065"
+  },
+  {
+    "query": "How do suppliers submit bills?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_invoice",
+    "split": "train",
+    "id": "Q066"
+  },
+  {
+    "query": "Who approves an invoice?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_invoice",
+    "split": "train",
+    "id": "Q067"
+  },
+  {
+    "query": "Where can I track an outstanding supplier bill?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_invoice",
+    "split": "train",
+    "id": "Q068"
+  },
+  {
+    "query": "What details are required on vendor invoices?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_invoice",
+    "split": "train",
+    "id": "Q069"
+  },
+  {
+    "query": "How are duplicate bills handled?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_invoice",
+    "split": "train",
+    "id": "Q070"
+  },
+  {
+    "query": "How much funding is assigned to the department?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_budget",
+    "split": "train",
+    "id": "Q071"
+  },
+  {
+    "query": "Who approves additional project funds?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_budget",
+    "split": "train",
+    "id": "Q072"
+  },
+  {
+    "query": "Where can I check remaining budget?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_budget",
+    "split": "train",
+    "id": "Q073"
+  },
+  {
+    "query": "Can unused funds be carried forward?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_budget",
+    "split": "train",
+    "id": "Q074"
+  },
+  {
+    "query": "How do we forecast spending for next quarter?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_budget",
+    "split": "train",
+    "id": "Q075"
+  },
+  {
+    "query": "How is tax withheld from vendor payments?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_tax",
+    "split": "train",
+    "id": "Q076"
+  },
+  {
+    "query": "What tax records must be retained?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_tax",
+    "split": "train",
+    "id": "Q077"
+  },
+  {
+    "query": "How do I obtain a tax certificate?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_tax",
+    "split": "train",
+    "id": "Q078"
+  },
+  {
+    "query": "Which transactions attract GST?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_tax",
+    "split": "train",
+    "id": "Q079"
+  },
+  {
+    "query": "Who handles statutory tax filings?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_tax",
+    "split": "train",
+    "id": "Q080"
+  },
+  {
+    "query": "How are ledger entries corrected?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_accounting",
+    "split": "train",
+    "id": "Q081"
+  },
+  {
+    "query": "When does the accounting period close?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_accounting",
+    "split": "train",
+    "id": "Q082"
+  },
+  {
+    "query": "How do we reconcile bank statements?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_accounting",
+    "split": "train",
+    "id": "Q083"
+  },
+  {
+    "query": "What is the procedure for journal adjustments?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_accounting",
+    "split": "train",
+    "id": "Q084"
+  },
+  {
+    "query": "Who reviews the balance sheet?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_accounting",
+    "split": "train",
+    "id": "Q085"
+  },
+  {
+    "query": "What is the approval limit for purchases?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_procurement",
+    "split": "train",
+    "id": "Q086"
+  },
+  {
+    "query": "How do I request a purchase order?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_procurement",
+    "split": "train",
+    "id": "Q087"
+  },
+  {
+    "query": "When is competitive bidding required?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_procurement",
+    "split": "train",
+    "id": "Q088"
+  },
+  {
+    "query": "Who authorizes procurement spending?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_procurement",
+    "split": "train",
+    "id": "Q089"
+  },
+  {
+    "query": "What financial checks precede a supplier order?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_procurement",
+    "split": "train",
+    "id": "Q090"
+  },
+  {
+    "query": "How long does repayment of approved claims take?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_claims",
+    "split": "train",
+    "id": "Q091"
+  },
+  {
+    "query": "Where do I submit a receipt for office supplies?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_claims",
+    "split": "train",
+    "id": "Q092"
+  },
+  {
+    "query": "Can I recover money spent on work equipment?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_claims",
+    "split": "train",
+    "id": "Q093"
+  },
+  {
+    "query": "What evidence is needed for an expense claim?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_claims",
+    "split": "train",
+    "id": "Q094"
+  },
+  {
+    "query": "What is the deadline for submitting claims?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_claims",
+    "split": "train",
+    "id": "Q095"
+  },
+  {
+    "query": "What records are needed for a financial audit?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_audit",
+    "split": "train",
+    "id": "Q096"
+  },
+  {
+    "query": "Who checks spending compliance?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_audit",
+    "split": "train",
+    "id": "Q097"
+  },
+  {
+    "query": "How are audit exceptions resolved?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_audit",
+    "split": "train",
+    "id": "Q098"
+  },
+  {
+    "query": "How do we document internal financial controls?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_audit",
+    "split": "train",
+    "id": "Q099"
+  },
+  {
+    "query": "When are accounts independently reviewed?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_audit",
+    "split": "train",
+    "id": "Q100"
+  },
+  {
+    "query": "How is depreciation calculated?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_assets",
+    "split": "validation",
+    "id": "Q101"
+  },
+  {
+    "query": "Where are fixed asset values recorded?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_assets",
+    "split": "validation",
+    "id": "Q102"
+  },
+  {
+    "query": "How do we account for disposed equipment?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_assets",
+    "split": "validation",
+    "id": "Q103"
+  },
+  {
+    "query": "What is the capitalization threshold?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_assets",
+    "split": "validation",
+    "id": "Q104"
+  },
+  {
+    "query": "Who maintains the asset register?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_assets",
+    "split": "validation",
+    "id": "Q105"
+  },
+  {
+    "query": "How do we collect overdue customer balances?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_receivables",
+    "split": "validation",
+    "id": "Q106"
+  },
+  {
+    "query": "What are the credit terms for clients?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_receivables",
+    "split": "validation",
+    "id": "Q107"
+  },
+  {
+    "query": "Who approves a customer refund?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_receivables",
+    "split": "validation",
+    "id": "Q108"
+  },
+  {
+    "query": "How are unpaid sales recorded?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_receivables",
+    "split": "validation",
+    "id": "Q109"
+  },
+  {
+    "query": "When should bad debts be written off?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_receivables",
+    "split": "validation",
+    "id": "Q110"
+  },
+  {
+    "query": "How much petty cash can be issued?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_cash",
+    "split": "test",
+    "id": "Q111"
+  },
+  {
+    "query": "Who reconciles the cash drawer?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_cash",
+    "split": "test",
+    "id": "Q112"
+  },
+  {
+    "query": "How do I request a cash advance?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_cash",
+    "split": "test",
+    "id": "Q113"
+  },
+  {
+    "query": "What rules govern cash disbursements?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_cash",
+    "split": "test",
+    "id": "Q114"
+  },
+  {
+    "query": "How are bank transfers authorized?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_cash",
+    "split": "test",
+    "id": "Q115"
+  },
+  {
+    "query": "When are quarterly financial statements due?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_reporting",
+    "split": "test",
+    "id": "Q116"
+  },
+  {
+    "query": "How do we calculate operating margins?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_reporting",
+    "split": "test",
+    "id": "Q117"
+  },
+  {
+    "query": "Who prepares the profit and loss statement?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_reporting",
+    "split": "test",
+    "id": "Q118"
+  },
+  {
+    "query": "Where are revenue forecasts published?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_reporting",
+    "split": "test",
+    "id": "Q119"
+  },
+  {
+    "query": "How is actual spending compared with planned spending?",
+    "domains": [
+      "finance"
+    ],
+    "group": "finance_reporting",
+    "split": "test",
+    "id": "Q120"
+  },
+  {
+    "query": "What should I do if my login is stolen?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_access",
+    "split": "train",
+    "id": "Q121"
+  },
+  {
+    "query": "How can I regain access to my locked account?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_access",
+    "split": "train",
+    "id": "Q122"
+  },
+  {
+    "query": "How do I report suspicious sign-ins?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_access",
+    "split": "train",
+    "id": "Q123"
+  },
+  {
+    "query": "Can I enable a second authentication factor?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_access",
+    "split": "train",
+    "id": "Q124"
+  },
+  {
+    "query": "Who resets forgotten credentials?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_access",
+    "split": "train",
+    "id": "Q125"
+  },
+  {
+    "query": "Why can I not connect to office Wi-Fi?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_network",
+    "split": "train",
+    "id": "Q126"
+  },
+  {
+    "query": "How do I connect to the corporate VPN?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_network",
+    "split": "train",
+    "id": "Q127"
+  },
+  {
+    "query": "What should I do about slow connectivity?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_network",
+    "split": "train",
+    "id": "Q128"
+  },
+  {
+    "query": "Who configures firewall rules?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_network",
+    "split": "train",
+    "id": "Q129"
+  },
+  {
+    "query": "How can I troubleshoot a dropped connection?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_network",
+    "split": "train",
+    "id": "Q130"
+  },
+  {
+    "query": "Which hosted computing platforms are permitted?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_cloud",
+    "split": "train",
+    "id": "Q131"
+  },
+  {
+    "query": "Can we deploy workloads to Azure?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_cloud",
+    "split": "train",
+    "id": "Q132"
+  },
+  {
+    "query": "Who approves cloud infrastructure?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_cloud",
+    "split": "train",
+    "id": "Q133"
+  },
+  {
+    "query": "What are the rules for hosting internal applications?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_cloud",
+    "split": "train",
+    "id": "Q134"
+  },
+  {
+    "query": "Where can I provision virtual machines?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_cloud",
+    "split": "train",
+    "id": "Q135"
+  },
+  {
+    "query": "When must old digital records be deleted?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_retention",
+    "split": "train",
+    "id": "Q136"
+  },
+  {
+    "query": "How long are system logs kept?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_retention",
+    "split": "train",
+    "id": "Q137"
+  },
+  {
+    "query": "What is the data retention schedule?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_retention",
+    "split": "train",
+    "id": "Q138"
+  },
+  {
+    "query": "How do we securely erase archived files?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_retention",
+    "split": "train",
+    "id": "Q139"
+  },
+  {
+    "query": "Who manages electronic record retention?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_retention",
+    "split": "train",
+    "id": "Q140"
+  },
+  {
+    "query": "What should I do after opening a suspicious attachment?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_malware",
+    "split": "train",
+    "id": "Q141"
+  },
+  {
+    "query": "How do I report a phishing email?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_malware",
+    "split": "train",
+    "id": "Q142"
+  },
+  {
+    "query": "My computer may have a virus; who can help?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_malware",
+    "split": "train",
+    "id": "Q143"
+  },
+  {
+    "query": "How are infected devices isolated?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_malware",
+    "split": "train",
+    "id": "Q144"
+  },
+  {
+    "query": "What is the procedure for a ransomware incident?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_malware",
+    "split": "train",
+    "id": "Q145"
+  },
+  {
+    "query": "Where do I raise a helpdesk ticket?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_helpdesk",
+    "split": "train",
+    "id": "Q146"
+  },
+  {
+    "query": "Who fixes a malfunctioning laptop?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_helpdesk",
+    "split": "train",
+    "id": "Q147"
+  },
+  {
+    "query": "How can I request a replacement keyboard?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_helpdesk",
+    "split": "train",
+    "id": "Q148"
+  },
+  {
+    "query": "What is the response time for technical support?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_helpdesk",
+    "split": "train",
+    "id": "Q149"
+  },
+  {
+    "query": "How do I escalate an unresolved device issue?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_helpdesk",
+    "split": "train",
+    "id": "Q150"
+  },
+  {
+    "query": "How can I restore a deleted work file?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_backup",
+    "split": "train",
+    "id": "Q151"
+  },
+  {
+    "query": "How often are servers backed up?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_backup",
+    "split": "train",
+    "id": "Q152"
+  },
+  {
+    "query": "Where are recovery copies stored?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_backup",
+    "split": "train",
+    "id": "Q153"
+  },
+  {
+    "query": "What is the disaster recovery procedure?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_backup",
+    "split": "train",
+    "id": "Q154"
+  },
+  {
+    "query": "Who tests restoration of business systems?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_backup",
+    "split": "train",
+    "id": "Q155"
+  },
+  {
+    "query": "Can I install a new desktop application?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_software",
+    "split": "train",
+    "id": "Q156"
+  },
+  {
+    "query": "How are application licenses managed?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_software",
+    "split": "train",
+    "id": "Q157"
+  },
+  {
+    "query": "Who approves browser extensions?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_software",
+    "split": "train",
+    "id": "Q158"
+  },
+  {
+    "query": "When are operating system updates applied?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_software",
+    "split": "train",
+    "id": "Q159"
+  },
+  {
+    "query": "Where can I find approved software?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_software",
+    "split": "train",
+    "id": "Q160"
+  },
+  {
+    "query": "How should confidential files be encrypted?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_privacy",
+    "split": "validation",
+    "id": "Q161"
+  },
+  {
+    "query": "Can I share restricted data externally?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_privacy",
+    "split": "validation",
+    "id": "Q162"
+  },
+  {
+    "query": "How are sensitive digital records protected?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_privacy",
+    "split": "validation",
+    "id": "Q163"
+  },
+  {
+    "query": "What is the policy for removable storage devices?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_privacy",
+    "split": "validation",
+    "id": "Q164"
+  },
+  {
+    "query": "Who investigates a data exposure?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_privacy",
+    "split": "validation",
+    "id": "Q165"
+  },
+  {
+    "query": "Why are outgoing messages bouncing?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_email",
+    "split": "validation",
+    "id": "Q166"
+  },
+  {
+    "query": "How do I configure my work mailbox?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_email",
+    "split": "validation",
+    "id": "Q167"
+  },
+  {
+    "query": "Can I recover a deleted email?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_email",
+    "split": "validation",
+    "id": "Q168"
+  },
+  {
+    "query": "Who manages distribution lists?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_email",
+    "split": "validation",
+    "id": "Q169"
+  },
+  {
+    "query": "How do I report a broken mail client?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_email",
+    "split": "validation",
+    "id": "Q170"
+  },
+  {
+    "query": "Who receives alerts when servers go offline?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_monitoring",
+    "split": "test",
+    "id": "Q171"
+  },
+  {
+    "query": "How do we track application uptime?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_monitoring",
+    "split": "test",
+    "id": "Q172"
+  },
+  {
+    "query": "Where are system health dashboards?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_monitoring",
+    "split": "test",
+    "id": "Q173"
+  },
+  {
+    "query": "What happens when disk usage reaches capacity?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_monitoring",
+    "split": "test",
+    "id": "Q174"
+  },
+  {
+    "query": "How are infrastructure incidents prioritized?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_monitoring",
+    "split": "test",
+    "id": "Q175"
+  },
+  {
+    "query": "How often must staff complete cyber awareness sessions?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_training",
+    "split": "test",
+    "id": "Q176"
+  },
+  {
+    "query": "Where can I learn to recognize fraudulent links?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_training",
+    "split": "test",
+    "id": "Q177"
+  },
+  {
+    "query": "Is secure computing training mandatory?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_training",
+    "split": "test",
+    "id": "Q178"
+  },
+  {
+    "query": "Who tracks completion of information protection courses?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_training",
+    "split": "test",
+    "id": "Q179"
+  },
+  {
+    "query": "What topics are covered in cybersecurity awareness?",
+    "domains": [
+      "it"
+    ],
+    "group": "it_training",
+    "split": "test",
+    "id": "Q180"
+  },
+  {
+    "query": "How do I create a BTP subaccount?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_btp",
+    "split": "train",
+    "id": "Q181"
+  },
+  {
+    "query": "What is a global account in SAP BTP?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_btp",
+    "split": "train",
+    "id": "Q182"
+  },
+  {
+    "query": "How are BTP entitlements assigned?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_btp",
+    "split": "train",
+    "id": "Q183"
+  },
+  {
+    "query": "Where do I configure a BTP destination?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_btp",
+    "split": "train",
+    "id": "Q184"
+  },
+  {
+    "query": "How do I subscribe to a service in BTP?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_btp",
+    "split": "train",
+    "id": "Q185"
+  },
+  {
+    "query": "How do I define an ABAP class?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_abap",
+    "split": "train",
+    "id": "Q186"
+  },
+  {
+    "query": "What is the ABAP RESTful application programming model?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_abap",
+    "split": "train",
+    "id": "Q187"
+  },
+  {
+    "query": "How can I debug an ABAP report?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_abap",
+    "split": "train",
+    "id": "Q188"
+  },
+  {
+    "query": "Where are ABAP transport requests managed?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_abap",
+    "split": "train",
+    "id": "Q189"
+  },
+  {
+    "query": "How do I expose an ABAP service?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_abap",
+    "split": "train",
+    "id": "Q190"
+  },
+  {
+    "query": "What is the clean core approach in S/4HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_s4",
+    "split": "train",
+    "id": "Q191"
+  },
+  {
+    "query": "How do side-by-side extensions work in S/4HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_s4",
+    "split": "train",
+    "id": "Q192"
+  },
+  {
+    "query": "What is the difference between ECC and S/4HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_s4",
+    "split": "train",
+    "id": "Q193"
+  },
+  {
+    "query": "How do I migrate custom code to S/4HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_s4",
+    "split": "train",
+    "id": "Q194"
+  },
+  {
+    "query": "Where are S/4HANA business objects exposed?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_s4",
+    "split": "train",
+    "id": "Q195"
+  },
+  {
+    "query": "How do I create a calculation view in HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_hana",
+    "split": "train",
+    "id": "Q196"
+  },
+  {
+    "query": "What is column-store persistence in SAP HANA?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_hana",
+    "split": "train",
+    "id": "Q197"
+  },
+  {
+    "query": "How can I optimize a HANA SQL query?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_hana",
+    "split": "train",
+    "id": "Q198"
+  },
+  {
+    "query": "How do I connect to a HANA database container?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_hana",
+    "split": "train",
+    "id": "Q199"
+  },
+  {
+    "query": "What is an HDI container?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_hana",
+    "split": "train",
+    "id": "Q200"
+  },
+  {
+    "query": "How do I create a Fiori elements application?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_fiori",
+    "split": "train",
+    "id": "Q201"
+  },
+  {
+    "query": "What is the Fiori launchpad?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_fiori",
+    "split": "train",
+    "id": "Q202"
+  },
+  {
+    "query": "How are Fiori tiles assigned?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_fiori",
+    "split": "train",
+    "id": "Q203"
+  },
+  {
+    "query": "How do I configure annotations for a Fiori app?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_fiori",
+    "split": "train",
+    "id": "Q204"
+  },
+  {
+    "query": "Where do I define a Fiori catalog?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_fiori",
+    "split": "train",
+    "id": "Q205"
+  },
+  {
+    "query": "How do I deploy a model in SAP AI Core?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_ai",
+    "split": "train",
+    "id": "Q206"
+  },
+  {
+    "query": "What is the generative AI hub?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_ai",
+    "split": "train",
+    "id": "Q207"
+  },
+  {
+    "query": "How do I configure orchestration in SAP AI Launchpad?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_ai",
+    "split": "train",
+    "id": "Q208"
+  },
+  {
+    "query": "How are resource groups used in AI Core?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_ai",
+    "split": "train",
+    "id": "Q209"
+  },
+  {
+    "query": "How do I access foundation models through SAP services?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_ai",
+    "split": "train",
+    "id": "Q210"
+  },
+  {
+    "query": "How do I create an integration flow in Cloud Integration?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_integration",
+    "split": "train",
+    "id": "Q211"
+  },
+  {
+    "query": "What is SAP Integration Suite?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_integration",
+    "split": "train",
+    "id": "Q212"
+  },
+  {
+    "query": "How do I configure an adapter in an iFlow?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_integration",
+    "split": "train",
+    "id": "Q213"
+  },
+  {
+    "query": "Where do I monitor failed integration messages?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_integration",
+    "split": "train",
+    "id": "Q214"
+  },
+  {
+    "query": "How do I expose APIs through SAP API Management?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_integration",
+    "split": "train",
+    "id": "Q215"
+  },
+  {
+    "query": "How do I define a CDS entity in CAP?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_cap",
+    "split": "train",
+    "id": "Q216"
+  },
+  {
+    "query": "What is the Cloud Application Programming Model?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_cap",
+    "split": "train",
+    "id": "Q217"
+  },
+  {
+    "query": "How do I expose an OData service using CAP?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_cap",
+    "split": "train",
+    "id": "Q218"
+  },
+  {
+    "query": "How do I deploy a CAP application to Cloud Foundry?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_cap",
+    "split": "train",
+    "id": "Q219"
+  },
+  {
+    "query": "Where do I define CAP service handlers?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_cap",
+    "split": "train",
+    "id": "Q220"
+  },
+  {
+    "query": "How do I create a process in SAP Build?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_workflow",
+    "split": "validation",
+    "id": "Q221"
+  },
+  {
+    "query": "What is SAP Build Process Automation?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_workflow",
+    "split": "validation",
+    "id": "Q222"
+  },
+  {
+    "query": "How do I configure a decision table in Build?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_workflow",
+    "split": "validation",
+    "id": "Q223"
+  },
+  {
+    "query": "How are workflow forms deployed in SAP Build?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_workflow",
+    "split": "validation",
+    "id": "Q224"
+  },
+  {
+    "query": "Where can I monitor SAP process instances?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_workflow",
+    "split": "validation",
+    "id": "Q225"
+  },
+  {
+    "query": "How do I configure Employee Central?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_successfactors",
+    "split": "validation",
+    "id": "Q226"
+  },
+  {
+    "query": "What is a SuccessFactors business rule?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_successfactors",
+    "split": "validation",
+    "id": "Q227"
+  },
+  {
+    "query": "How do I integrate SuccessFactors with an external system?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_successfactors",
+    "split": "validation",
+    "id": "Q228"
+  },
+  {
+    "query": "Where are SuccessFactors metadata definitions?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_successfactors",
+    "split": "validation",
+    "id": "Q229"
+  },
+  {
+    "query": "How do I configure a SuccessFactors permission role?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_successfactors",
+    "split": "validation",
+    "id": "Q230"
+  },
+  {
+    "query": "How do I build a story in SAP Analytics Cloud?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_analytics",
+    "split": "test",
+    "id": "Q231"
+  },
+  {
+    "query": "What is a live data connection in SAC?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_analytics",
+    "split": "test",
+    "id": "Q232"
+  },
+  {
+    "query": "How do I configure a planning model in SAC?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_analytics",
+    "split": "test",
+    "id": "Q233"
+  },
+  {
+    "query": "Where do I define calculated measures in SAP Analytics Cloud?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_analytics",
+    "split": "test",
+    "id": "Q234"
+  },
+  {
+    "query": "How do I publish an SAC dashboard?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_analytics",
+    "split": "test",
+    "id": "Q235"
+  },
+  {
+    "query": "How do I move SAP customizing between landscapes?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_transport",
+    "split": "test",
+    "id": "Q236"
+  },
+  {
+    "query": "What is a transport layer in SAP?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_transport",
+    "split": "test",
+    "id": "Q237"
+  },
+  {
+    "query": "How do I release a change request in SE09?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_transport",
+    "split": "test",
+    "id": "Q238"
+  },
+  {
+    "query": "How are SAP software collections imported?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_transport",
+    "split": "test",
+    "id": "Q239"
+  },
+  {
+    "query": "What is the SAP change and transport system?",
+    "domains": [
+      "sap"
+    ],
+    "group": "sap_transport",
+    "split": "test",
+    "id": "Q240"
+  },
+  {
+    "query": "Who leads the Horizon initiative?",
+    "domains": [],
+    "group": "general_project",
+    "split": "train",
+    "id": "Q241"
+  },
+  {
+    "query": "When does the Phoenix project launch?",
+    "domains": [],
+    "group": "general_project",
+    "split": "train",
+    "id": "Q242"
+  },
+  {
+    "query": "What are the milestones for the Atlas programme?",
+    "domains": [],
+    "group": "general_project",
+    "split": "train",
+    "id": "Q243"
+  },
+  {
+    "query": "Where is the project charter?",
+    "domains": [],
+    "group": "general_project",
+    "split": "train",
+    "id": "Q244"
+  },
+  {
+    "query": "Which team owns the Orion deliverable?",
+    "domains": [],
+    "group": "general_project",
+    "split": "train",
+    "id": "Q245"
+  },
+  {
+    "query": "When was the organization founded?",
+    "domains": [],
+    "group": "general_company",
+    "split": "train",
+    "id": "Q246"
+  },
+  {
+    "query": "Where is the headquarters located?",
+    "domains": [],
+    "group": "general_company",
+    "split": "train",
+    "id": "Q247"
+  },
+  {
+    "query": "What is the company mission?",
+    "domains": [],
+    "group": "general_company",
+    "split": "train",
+    "id": "Q248"
+  },
+  {
+    "query": "Who is the chief executive?",
+    "domains": [],
+    "group": "general_company",
+    "split": "train",
+    "id": "Q249"
+  },
+  {
+    "query": "Which markets does the business serve?",
+    "domains": [],
+    "group": "general_company",
+    "split": "train",
+    "id": "Q250"
+  },
+  {
+    "query": "When is the next town hall?",
+    "domains": [],
+    "group": "general_meeting",
+    "split": "train",
+    "id": "Q251"
+  },
+  {
+    "query": "Where can I find yesterday's meeting minutes?",
+    "domains": [],
+    "group": "general_meeting",
+    "split": "train",
+    "id": "Q252"
+  },
+  {
+    "query": "Who chaired the steering committee?",
+    "domains": [],
+    "group": "general_meeting",
+    "split": "train",
+    "id": "Q253"
+  },
+  {
+    "query": "What was decided at the last review?",
+    "domains": [],
+    "group": "general_meeting",
+    "split": "train",
+    "id": "Q254"
+  },
+  {
+    "query": "Where is the agenda for the workshop?",
+    "domains": [],
+    "group": "general_meeting",
+    "split": "train",
+    "id": "Q255"
+  },
+  {
+    "query": "What features are planned for the next release?",
+    "domains": [],
+    "group": "general_product",
+    "split": "train",
+    "id": "Q256"
+  },
+  {
+    "query": "Who uses our flagship product?",
+    "domains": [],
+    "group": "general_product",
+    "split": "train",
+    "id": "Q257"
+  },
+  {
+    "query": "What is the product roadmap?",
+    "domains": [],
+    "group": "general_product",
+    "split": "train",
+    "id": "Q258"
+  },
+  {
+    "query": "Which customer segment is targeted?",
+    "domains": [],
+    "group": "general_product",
+    "split": "train",
+    "id": "Q259"
+  },
+  {
+    "query": "What is the latest product version?",
+    "domains": [],
+    "group": "general_product",
+    "split": "train",
+    "id": "Q260"
+  },
+  {
+    "query": "Where is the cafeteria?",
+    "domains": [],
+    "group": "general_facilities",
+    "split": "train",
+    "id": "Q261"
+  },
+  {
+    "query": "How do I reserve a conference room?",
+    "domains": [],
+    "group": "general_facilities",
+    "split": "train",
+    "id": "Q262"
+  },
+  {
+    "query": "Where is the visitor entrance?",
+    "domains": [],
+    "group": "general_facilities",
+    "split": "train",
+    "id": "Q263"
+  },
+  {
+    "query": "What time does the library close?",
+    "domains": [],
+    "group": "general_facilities",
+    "split": "train",
+    "id": "Q264"
+  },
+  {
+    "query": "Where can I park my bicycle?",
+    "domains": [],
+    "group": "general_facilities",
+    "split": "train",
+    "id": "Q265"
+  },
+  {
+    "query": "Who is the point of contact for the event?",
+    "domains": [],
+    "group": "general_contacts",
+    "split": "train",
+    "id": "Q266"
+  },
+  {
+    "query": "Where is the organizational directory?",
+    "domains": [],
+    "group": "general_contacts",
+    "split": "train",
+    "id": "Q267"
+  },
+  {
+    "query": "Who coordinates the annual conference?",
+    "domains": [],
+    "group": "general_contacts",
+    "split": "train",
+    "id": "Q268"
+  },
+  {
+    "query": "How do I contact the communications team?",
+    "domains": [],
+    "group": "general_contacts",
+    "split": "train",
+    "id": "Q269"
+  },
+  {
+    "query": "Who manages the reception desk?",
+    "domains": [],
+    "group": "general_contacts",
+    "split": "train",
+    "id": "Q270"
+  },
+  {
+    "query": "What are the strategic priorities for next year?",
+    "domains": [],
+    "group": "general_strategy",
+    "split": "train",
+    "id": "Q271"
+  },
+  {
+    "query": "What is our sustainability target?",
+    "domains": [],
+    "group": "general_strategy",
+    "split": "train",
+    "id": "Q272"
+  },
+  {
+    "query": "Which regions are part of the expansion plan?",
+    "domains": [],
+    "group": "general_strategy",
+    "split": "train",
+    "id": "Q273"
+  },
+  {
+    "query": "What are the organization's long-term goals?",
+    "domains": [],
+    "group": "general_strategy",
+    "split": "train",
+    "id": "Q274"
+  },
+  {
+    "query": "How does the company measure customer satisfaction?",
+    "domains": [],
+    "group": "general_strategy",
+    "split": "train",
+    "id": "Q275"
+  },
+  {
+    "query": "What are the product acceptance criteria?",
+    "domains": [],
+    "group": "general_quality",
+    "split": "train",
+    "id": "Q276"
+  },
+  {
+    "query": "How do we report a manufacturing defect?",
+    "domains": [],
+    "group": "general_quality",
+    "split": "train",
+    "id": "Q277"
+  },
+  {
+    "query": "Where are the quality inspection guidelines?",
+    "domains": [],
+    "group": "general_quality",
+    "split": "train",
+    "id": "Q278"
+  },
+  {
+    "query": "Who approves a product specification?",
+    "domains": [],
+    "group": "general_quality",
+    "split": "train",
+    "id": "Q279"
+  },
+  {
+    "query": "What is the standard for packaging inspection?",
+    "domains": [],
+    "group": "general_quality",
+    "split": "train",
+    "id": "Q280"
+  },
+  {
+    "query": "What is the theme of the upcoming campaign?",
+    "domains": [],
+    "group": "general_marketing",
+    "split": "validation",
+    "id": "Q281"
+  },
+  {
+    "query": "Where are the brand guidelines?",
+    "domains": [],
+    "group": "general_marketing",
+    "split": "validation",
+    "id": "Q282"
+  },
+  {
+    "query": "Who approves promotional copy?",
+    "domains": [],
+    "group": "general_marketing",
+    "split": "validation",
+    "id": "Q283"
+  },
+  {
+    "query": "Which channels are used for the launch?",
+    "domains": [],
+    "group": "general_marketing",
+    "split": "validation",
+    "id": "Q284"
+  },
+  {
+    "query": "What is the target audience for the brochure?",
+    "domains": [],
+    "group": "general_marketing",
+    "split": "validation",
+    "id": "Q285"
+  },
+  {
+    "query": "When does the warehouse open?",
+    "domains": [],
+    "group": "general_operations",
+    "split": "validation",
+    "id": "Q286"
+  },
+  {
+    "query": "How are deliveries scheduled?",
+    "domains": [],
+    "group": "general_operations",
+    "split": "validation",
+    "id": "Q287"
+  },
+  {
+    "query": "Where are shipment tracking records?",
+    "domains": [],
+    "group": "general_operations",
+    "split": "validation",
+    "id": "Q288"
+  },
+  {
+    "query": "Who coordinates the production schedule?",
+    "domains": [],
+    "group": "general_operations",
+    "split": "validation",
+    "id": "Q289"
+  },
+  {
+    "query": "What is the inventory counting procedure?",
+    "domains": [],
+    "group": "general_operations",
+    "split": "validation",
+    "id": "Q290"
+  },
+  {
+    "query": "Where is the standard nondisclosure agreement?",
+    "domains": [],
+    "group": "general_legal",
+    "split": "test",
+    "id": "Q291"
+  },
+  {
+    "query": "Who reviews commercial contracts?",
+    "domains": [],
+    "group": "general_legal",
+    "split": "test",
+    "id": "Q292"
+  },
+  {
+    "query": "What is the dispute resolution procedure?",
+    "domains": [],
+    "group": "general_legal",
+    "split": "test",
+    "id": "Q293"
+  },
+  {
+    "query": "Where are trademark guidelines documented?",
+    "domains": [],
+    "group": "general_legal",
+    "split": "test",
+    "id": "Q294"
+  },
+  {
+    "query": "Who approves changes to contract terms?",
+    "domains": [],
+    "group": "general_legal",
+    "split": "test",
+    "id": "Q295"
+  },
+  {
+    "query": "What were the findings of the pilot study?",
+    "domains": [],
+    "group": "general_research",
+    "split": "test",
+    "id": "Q296"
+  },
+  {
+    "query": "Where is the research methodology documented?",
+    "domains": [],
+    "group": "general_research",
+    "split": "test",
+    "id": "Q297"
+  },
+  {
+    "query": "Who authored the technical white paper?",
+    "domains": [],
+    "group": "general_research",
+    "split": "test",
+    "id": "Q298"
+  },
+  {
+    "query": "What assumptions were used in the experiment?",
+    "domains": [],
+    "group": "general_research",
+    "split": "test",
+    "id": "Q299"
+  },
+  {
+    "query": "Which prototypes were evaluated?",
+    "domains": [],
+    "group": "general_research",
+    "split": "test",
+    "id": "Q300"
+  },
+  {
+    "query": "What relocation support do new hires receive and how are moving costs repaid?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_relocation",
+    "split": "train",
+    "id": "Q301"
+  },
+  {
+    "query": "How do staff request a transfer and recover relocation spending?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_relocation",
+    "split": "train",
+    "id": "Q302"
+  },
+  {
+    "query": "What joining formalities and moving allowances apply?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_relocation",
+    "split": "train",
+    "id": "Q303"
+  },
+  {
+    "query": "Who approves a staff relocation and its associated expenses?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_relocation",
+    "split": "train",
+    "id": "Q304"
+  },
+  {
+    "query": "What are the employee transfer rules and relocation claim process?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_relocation",
+    "split": "train",
+    "id": "Q305"
+  },
+  {
+    "query": "How do I enroll in staff development and recover course fees?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_trainingcost",
+    "split": "train",
+    "id": "Q306"
+  },
+  {
+    "query": "What learning opportunities exist and how are tuition costs paid?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_trainingcost",
+    "split": "train",
+    "id": "Q307"
+  },
+  {
+    "query": "Who approves professional training and its funding?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_trainingcost",
+    "split": "train",
+    "id": "Q308"
+  },
+  {
+    "query": "Can staff attend workshops and claim registration charges?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_trainingcost",
+    "split": "train",
+    "id": "Q309"
+  },
+  {
+    "query": "What are the development programme rules and spending limits?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_trainingcost",
+    "split": "train",
+    "id": "Q310"
+  },
+  {
+    "query": "What are the absence rules and how is unpaid time reflected in accounts?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_absencepay",
+    "split": "train",
+    "id": "Q311"
+  },
+  {
+    "query": "How do extended absences affect staff entitlement and departmental spending?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_absencepay",
+    "split": "train",
+    "id": "Q312"
+  },
+  {
+    "query": "Who approves unpaid time off and records the resulting payroll adjustment?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_absencepay",
+    "split": "train",
+    "id": "Q313"
+  },
+  {
+    "query": "What is the leave policy and how are related payouts accounted for?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_absencepay",
+    "split": "train",
+    "id": "Q314"
+  },
+  {
+    "query": "How are vacation entitlements and encashment costs calculated?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_absencepay",
+    "split": "train",
+    "id": "Q315"
+  },
+  {
+    "query": "What are the staff travel eligibility rules and allowable trip costs?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_travelapproval",
+    "split": "validation",
+    "id": "Q316"
+  },
+  {
+    "query": "Who can attend an overseas assignment and claim fares?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_travelapproval",
+    "split": "validation",
+    "id": "Q317"
+  },
+  {
+    "query": "How are employee travel permissions and expense approvals handled?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_travelapproval",
+    "split": "validation",
+    "id": "Q318"
+  },
+  {
+    "query": "What are the rules for staff business trips and their funding?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_travelapproval",
+    "split": "validation",
+    "id": "Q319"
+  },
+  {
+    "query": "Can probationary staff travel officially and recover hotel charges?",
+    "domains": [
+      "hr",
+      "finance"
+    ],
+    "group": "cross_travelapproval",
+    "split": "validation",
+    "id": "Q320"
+  },
+  {
+    "query": "What induction steps and computer access are needed for a new starter?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_newstarter",
+    "split": "train",
+    "id": "Q321"
+  },
+  {
+    "query": "How do new hires complete joining formalities and obtain a laptop?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_newstarter",
+    "split": "train",
+    "id": "Q322"
+  },
+  {
+    "query": "Who handles staff onboarding and account provisioning?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_newstarter",
+    "split": "train",
+    "id": "Q323"
+  },
+  {
+    "query": "What paperwork and digital credentials are required on day one?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_newstarter",
+    "split": "train",
+    "id": "Q324"
+  },
+  {
+    "query": "How do I arrange orientation and workstation setup?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_newstarter",
+    "split": "train",
+    "id": "Q325"
+  },
+  {
+    "query": "What resignation formalities and account deactivation steps apply?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_departure",
+    "split": "train",
+    "id": "Q326"
+  },
+  {
+    "query": "How do departing staff complete exit interviews and return devices?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_departure",
+    "split": "train",
+    "id": "Q327"
+  },
+  {
+    "query": "Who handles offboarding and revokes system access?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_departure",
+    "split": "train",
+    "id": "Q328"
+  },
+  {
+    "query": "What notice requirements and credential removal rules apply?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_departure",
+    "split": "train",
+    "id": "Q329"
+  },
+  {
+    "query": "How do we close staff records and disable corporate logins?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_departure",
+    "split": "train",
+    "id": "Q330"
+  },
+  {
+    "query": "What are the home working eligibility rules and secure connection requirements?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_remote",
+    "split": "test",
+    "id": "Q331"
+  },
+  {
+    "query": "Can staff work remotely and how should they connect to internal systems?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_remote",
+    "split": "test",
+    "id": "Q332"
+  },
+  {
+    "query": "Who approves flexible work and configures remote access?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_remote",
+    "split": "test",
+    "id": "Q333"
+  },
+  {
+    "query": "What hybrid work arrangements and device protection rules apply?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_remote",
+    "split": "test",
+    "id": "Q334"
+  },
+  {
+    "query": "How do I request a remote shift and a corporate VPN?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_remote",
+    "split": "test",
+    "id": "Q335"
+  },
+  {
+    "query": "How do staff report harassment through a compromised messaging account and secure it?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_incident",
+    "split": "train",
+    "id": "Q336"
+  },
+  {
+    "query": "What grievance procedure applies to abusive emails and how can the mailbox be protected?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_incident",
+    "split": "train",
+    "id": "Q337"
+  },
+  {
+    "query": "Who handles employee misconduct and investigates unauthorized system access?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_incident",
+    "split": "train",
+    "id": "Q338"
+  },
+  {
+    "query": "How do I raise a workplace complaint and report stolen login details?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_incident",
+    "split": "train",
+    "id": "Q339"
+  },
+  {
+    "query": "What disciplinary process and digital incident response apply to misuse of staff accounts?",
+    "domains": [
+      "hr",
+      "it"
+    ],
+    "group": "cross_incident",
+    "split": "train",
+    "id": "Q340"
+  },
+  {
+    "query": "What are the staff appraisal rules and how are they configured in SuccessFactors?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_employeeplatform",
+    "split": "train",
+    "id": "Q341"
+  },
+  {
+    "query": "How do hiring approvals map to Employee Central workflows?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_employeeplatform",
+    "split": "train",
+    "id": "Q342"
+  },
+  {
+    "query": "What is the employee promotion policy and how is it represented in SuccessFactors?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_employeeplatform",
+    "split": "train",
+    "id": "Q343"
+  },
+  {
+    "query": "Who approves staff transfers and configures the corresponding SAP HR workflow?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_employeeplatform",
+    "split": "train",
+    "id": "Q344"
+  },
+  {
+    "query": "How are vacation entitlements defined by HR and configured in Employee Central?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_employeeplatform",
+    "split": "train",
+    "id": "Q345"
+  },
+  {
+    "query": "What staff learning entitlements apply and how do I develop a CAP service?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_saplearning",
+    "split": "train",
+    "id": "Q346"
+  },
+  {
+    "query": "Can employees request study time and where are BTP learning environments configured?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_saplearning",
+    "split": "train",
+    "id": "Q347"
+  },
+  {
+    "query": "What is the professional development policy and how do I create an ABAP report?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_saplearning",
+    "split": "train",
+    "id": "Q348"
+  },
+  {
+    "query": "Who approves employee training and how do I access SAP AI Core?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_saplearning",
+    "split": "train",
+    "id": "Q349"
+  },
+  {
+    "query": "What are the staff mentoring rules and how do I build a Fiori app?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_saplearning",
+    "split": "train",
+    "id": "Q350"
+  },
+  {
+    "query": "What recruitment procedures apply and how do I configure a SuccessFactors recruiting workflow?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_sapstaffing",
+    "split": "train",
+    "id": "Q351"
+  },
+  {
+    "query": "How are new hires approved and entered through SAP Employee Central?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_sapstaffing",
+    "split": "train",
+    "id": "Q352"
+  },
+  {
+    "query": "What staff selection rules apply and how are SAP recruiting templates configured?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_sapstaffing",
+    "split": "train",
+    "id": "Q353"
+  },
+  {
+    "query": "Who authorizes hiring and how are hiring workflows implemented in SuccessFactors?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_sapstaffing",
+    "split": "train",
+    "id": "Q354"
+  },
+  {
+    "query": "What interview guidelines and SAP recruiting configuration steps are required?",
+    "domains": [
+      "hr",
+      "sap"
+    ],
+    "group": "cross_sapstaffing",
+    "split": "train",
+    "id": "Q355"
+  },
+  {
+    "query": "Which hosted platforms are approved and how are their charges budgeted?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_cloudcost",
+    "split": "train",
+    "id": "Q356"
+  },
+  {
+    "query": "How do we provision servers and allocate their operating costs?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_cloudcost",
+    "split": "train",
+    "id": "Q357"
+  },
+  {
+    "query": "Who authorizes cloud access and approves infrastructure spending?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_cloudcost",
+    "split": "train",
+    "id": "Q358"
+  },
+  {
+    "query": "What hosting standards and cloud billing rules apply?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_cloudcost",
+    "split": "train",
+    "id": "Q359"
+  },
+  {
+    "query": "How do I deploy virtual machines and forecast their monthly cost?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_cloudcost",
+    "split": "train",
+    "id": "Q360"
+  },
+  {
+    "query": "What laptop models are approved and how are purchases authorized?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_devices",
+    "split": "train",
+    "id": "Q361"
+  },
+  {
+    "query": "Who fixes broken equipment and approves replacement spending?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_devices",
+    "split": "train",
+    "id": "Q362"
+  },
+  {
+    "query": "How do I request a workstation and claim its purchase cost?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_devices",
+    "split": "train",
+    "id": "Q363"
+  },
+  {
+    "query": "What device configuration and asset depreciation rules apply?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_devices",
+    "split": "train",
+    "id": "Q364"
+  },
+  {
+    "query": "How are hardware support requests and procurement payments handled?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_devices",
+    "split": "train",
+    "id": "Q365"
+  },
+  {
+    "query": "How do we reconcile bank transfers and protect banking credentials?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_financialsecurity",
+    "split": "train",
+    "id": "Q366"
+  },
+  {
+    "query": "What invoice approval controls and account security measures apply?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_financialsecurity",
+    "split": "train",
+    "id": "Q367"
+  },
+  {
+    "query": "Who reviews financial records and investigates suspicious system access?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_financialsecurity",
+    "split": "train",
+    "id": "Q368"
+  },
+  {
+    "query": "How are payment approvals and secure authentication configured?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_financialsecurity",
+    "split": "train",
+    "id": "Q369"
+  },
+  {
+    "query": "What audit records and digital access logs are required?",
+    "domains": [
+      "finance",
+      "it"
+    ],
+    "group": "cross_financialsecurity",
+    "split": "train",
+    "id": "Q370"
+  },
+  {
+    "query": "What accounting rules apply and how do I configure the corresponding S/4HANA ledger?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_ledger",
+    "split": "train",
+    "id": "Q371"
+  },
+  {
+    "query": "How are journal corrections approved and implemented in SAP FI?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_ledger",
+    "split": "train",
+    "id": "Q372"
+  },
+  {
+    "query": "What is the financial closing procedure and how is it configured in S/4HANA?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_ledger",
+    "split": "train",
+    "id": "Q373"
+  },
+  {
+    "query": "Who approves asset depreciation and configures SAP asset accounting?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_ledger",
+    "split": "train",
+    "id": "Q374"
+  },
+  {
+    "query": "What reconciliation rules apply and how do SAP FI postings work?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_ledger",
+    "split": "train",
+    "id": "Q375"
+  },
+  {
+    "query": "What purchase approval limits apply and how do I configure them in SAP MM?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_purchasing",
+    "split": "train",
+    "id": "Q376"
+  },
+  {
+    "query": "How are vendor bills approved and processed in S/4HANA?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_purchasing",
+    "split": "train",
+    "id": "Q377"
+  },
+  {
+    "query": "What supplier payment terms and SAP purchasing settings are required?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_purchasing",
+    "split": "train",
+    "id": "Q378"
+  },
+  {
+    "query": "Who authorizes procurement spending and configures SAP purchase orders?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_purchasing",
+    "split": "train",
+    "id": "Q379"
+  },
+  {
+    "query": "What financial controls and SAP invoice verification steps apply?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_purchasing",
+    "split": "train",
+    "id": "Q380"
+  },
+  {
+    "query": "How are annual budgets approved and configured in SAP Analytics Cloud?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_planning",
+    "split": "validation",
+    "id": "Q381"
+  },
+  {
+    "query": "What revenue forecasting rules apply and how do I build an SAC planning model?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_planning",
+    "split": "validation",
+    "id": "Q382"
+  },
+  {
+    "query": "Who reviews spending forecasts and configures SAC planning dimensions?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_planning",
+    "split": "validation",
+    "id": "Q383"
+  },
+  {
+    "query": "What financial reporting requirements and SAP Analytics Cloud measures apply?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_planning",
+    "split": "validation",
+    "id": "Q384"
+  },
+  {
+    "query": "How do we allocate project funding and configure SAP planning workflows?",
+    "domains": [
+      "finance",
+      "sap"
+    ],
+    "group": "cross_planning",
+    "split": "validation",
+    "id": "Q385"
+  },
+  {
+    "query": "What corporate hosting rules apply and how do I deploy a CAP app to BTP?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_deployment",
+    "split": "train",
+    "id": "Q386"
+  },
+  {
+    "query": "Which cloud providers are permitted and how do I configure a BTP destination?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_deployment",
+    "split": "train",
+    "id": "Q387"
+  },
+  {
+    "query": "What infrastructure approvals and SAP Cloud Foundry deployment steps are needed?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_deployment",
+    "split": "train",
+    "id": "Q388"
+  },
+  {
+    "query": "How do we secure corporate network access and connect to an SAP HANA container?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_deployment",
+    "split": "train",
+    "id": "Q389"
+  },
+  {
+    "query": "What server provisioning rules and SAP extension deployment steps apply?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_deployment",
+    "split": "train",
+    "id": "Q390"
+  },
+  {
+    "query": "What corporate authentication requirements apply and how do I configure BTP trust?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_identity",
+    "split": "train",
+    "id": "Q391"
+  },
+  {
+    "query": "How do I report compromised credentials and revoke SAP subaccount access?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_identity",
+    "split": "train",
+    "id": "Q392"
+  },
+  {
+    "query": "What password standards and SAP role collection settings are required?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_identity",
+    "split": "train",
+    "id": "Q393"
+  },
+  {
+    "query": "Who approves network access and configures SAP identity federation?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_identity",
+    "split": "train",
+    "id": "Q394"
+  },
+  {
+    "query": "What corporate access controls and Fiori authorization settings apply?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_identity",
+    "split": "train",
+    "id": "Q395"
+  },
+  {
+    "query": "What are our disaster recovery rules and how do I restore an SAP HANA backup?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_recovery",
+    "split": "test",
+    "id": "Q396"
+  },
+  {
+    "query": "How long are corporate logs retained and where are SAP integration failures monitored?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_recovery",
+    "split": "test",
+    "id": "Q397"
+  },
+  {
+    "query": "What incident escalation process and SAP transport rollback steps apply?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_recovery",
+    "split": "test",
+    "id": "Q398"
+  },
+  {
+    "query": "How do we monitor server uptime and SAP Cloud Integration messages?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_recovery",
+    "split": "test",
+    "id": "Q399"
+  },
+  {
+    "query": "What backup schedules and SAP HANA recovery procedures are required?",
+    "domains": [
+      "it",
+      "sap"
+    ],
+    "group": "cross_recovery",
+    "split": "test",
+    "id": "Q400"
+  }
+]

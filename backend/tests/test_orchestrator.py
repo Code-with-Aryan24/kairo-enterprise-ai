@@ -10,6 +10,12 @@ from app.services.orchestrator_service import (
     Orchestrator,
 )
 
+@pytest.fixture(autouse=True)
+def mock_hybrid_router(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.orchestrator_service.route_hybrid",
+        route_query,
+    )
 
 @pytest.mark.parametrize(
     "query,expected_agent",
