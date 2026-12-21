@@ -101,7 +101,7 @@ function formatStorage(bytes) {
 }
 
 function formatLatency(ms) {
-  if (ms == null) return "N/A";
+  if (!Number.isFinite(ms)) return "N/A";
   return ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms.toFixed(2)} ms`;
 }
 
@@ -114,7 +114,77 @@ const outcomeLabels = {
   request_rejected: "Request rejected",
   error: "Execution error",
   completed: "Completed (unclassified)",
+  partial_enterprise_answer: "Partial enterprise answer",
+  business_unavailable: "Business data unavailable",
 };
+
+function EnterpriseExecutionIntelligence({ metrics }) {
+  if (!metrics) return null;
+
+  const stages = [
+    ["tool_planning", "Tool planning"],
+    ["tool_execution", "Tool execution"],
+    ["business_response", "Business response formatting"],
+  ];
+
+  return (
+    <section className="space-y-4" aria-labelledby="enterprise-execution-heading">
+      <div>
+        <h3 id="enterprise-execution-heading" className="flex items-center gap-2 text-xl font-semibold text-slate-900">
+          <Database size={22} className="text-blue-600" /> Enterprise execution intelligence
+        </h3>
+        <p className="mt-1 text-sm text-slate-500">Controlled business lookups and mixed document/database requests within the same telemetry baseline.</p>
+      </div>
+      {metrics.business_requests === 0 && (
+        <EmptyState message="No enterprise requests recorded in this baseline yet." />
+      )}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <MetricCard label="Business requests" value={metrics.business_requests ?? "N/A"} detail={`${metrics.business_only_requests ?? "N/A"} business-only · ${metrics.mixed_requests ?? "N/A"} mixed`} icon={Database} />
+        <MetricCard label="Tool success rate" value={metrics.tool_success_rate == null ? "N/A" : `${metrics.tool_success_rate}%`} detail={`${metrics.successful_tool_calls ?? "N/A"} successful · ${metrics.failed_tool_calls ?? "N/A"} failed`} icon={ShieldCheck} />
+        <MetricCard label="Business-only latency" value={formatLatency(metrics.business_only_average_latency_ms)} detail="Average per business-only execution" icon={Timer} />
+        <MetricCard label="Mixed latency" value={formatLatency(metrics.mixed_average_latency_ms)} detail="Average per mixed execution" icon={Activity} />
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h4 className="font-semibold text-slate-900">Tool activity and outcomes</h4>
+          <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {[
+              ["Planned calls", metrics.planned_tool_calls],
+              ["Executed calls", metrics.executed_tool_calls],
+              ["Rejected requests", metrics.rejected_business_requests],
+              ["Partial answers", metrics.partial_enterprise_answers],
+              ["Business unavailable", metrics.business_unavailable],
+              ["Business-only API attempts", metrics.business_only_api_attempts],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-lg bg-slate-50 p-3">
+                <dt className="text-xs text-slate-500">{label}</dt>
+                <dd className="mt-1 text-lg font-semibold text-slate-900">{value ?? "N/A"}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h4 className="font-semibold text-slate-900">Business pipeline stages</h4>
+          <div className="mt-4 space-y-4">
+            {stages.map(([key, label]) => {
+              const stage = metrics.stage_metrics?.[key];
+              return (
+                <div key={key} className="border-b border-slate-100 pb-3 last:border-0">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm">
+                    <span className="font-medium text-slate-700">{label}</span>
+                    <span className="text-slate-900">{formatLatency(stage?.average_ms)}</span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">{stage?.executions ?? 0} measured executions</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">Tool success measures execution status, not answer correctness. N/A indicates no available measurement.</p>
+    </section>
+  );
+}
 
 function AIExecutionIntelligence({ refreshKey }) {
   const [summary, setSummary] = useState(null);
@@ -206,6 +276,7 @@ function AIExecutionIntelligence({ refreshKey }) {
               </div>
             </div>
           </div>
+          <EnterpriseExecutionIntelligence metrics={summary.enterprise_metrics} />
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <h3 className="font-semibold text-slate-900">Recent execution traces</h3>
             <p className="mt-2 text-sm text-slate-500">Latest ten recorded executions. No query or answer content is displayed.</p>
@@ -213,7 +284,7 @@ function AIExecutionIntelligence({ refreshKey }) {
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[620px] text-left text-sm">
                   <thead className="border-b border-slate-200 text-xs text-slate-500">
-                    <tr>{["Recorded at", "Scope", "Outcome", "Latency", "API attempts"].map((label) => <th key={label} scope="col" className="px-3 py-3 font-medium">{label}</th>)}</tr>
+                    <tr>{["Recorded at", "Scope", "Outcome", "Latency", "API attempts", "Business tools"].map((label) => <th key={label} scope="col" className="px-3 py-3 font-medium">{label}</th>)}</tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {summary.recent_traces.map((trace) => (
@@ -223,6 +294,7 @@ function AIExecutionIntelligence({ refreshKey }) {
                         <td className="px-3 py-3 font-medium text-slate-700">{outcomeLabels[trace.outcome] || trace.outcome}</td>
                         <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatLatency(trace.total_latency_ms)}</td>
                         <td className="px-3 py-3 text-slate-600">{trace.counters?.api_attempts ?? 0}</td>
+                        <td className="px-3 py-3 text-slate-600">{trace.counters?.business_requests ? (trace.counters.executed_tool_calls ?? "N/A") : "-"}</td>
                       </tr>
                     ))}
                   </tbody>

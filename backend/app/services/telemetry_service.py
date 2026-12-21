@@ -18,6 +18,7 @@ DB_PATH = Path("storage/telemetry.db")
 
 
 
+
 ALLOWED_STAGES = {
     "retrieval",
     "generation",
@@ -25,7 +26,13 @@ ALLOWED_STAGES = {
     "persistence",
     "orchestration",
     "evidence_consolidation",
+
+    # Sprint 8: Enterprise execution
+    "tool_planning",
+    "tool_execution",
+    "business_response",
 }
+
 
 ALLOWED_COUNTERS = {
     "retrieval_calls",
@@ -48,6 +55,15 @@ ALLOWED_COUNTERS = {
     "consolidated_chunks",
     "multi_agent_requests",
     "standard_requests",
+
+    # Sprint 8: Enterprise execution
+    "business_requests",
+    "mixed_requests",
+    "business_requests_rejected",
+    "planned_tool_calls",
+    "executed_tool_calls",
+    "successful_tool_calls",
+    "failed_tool_calls",
 }
 
 
@@ -60,7 +76,12 @@ ALLOWED_OUTCOMES = {
     "generation_incomplete",
     "request_rejected",
     "error",
+
+    # Sprint 8: Enterprise execution
+    "partial_enterprise_answer",
+    "business_unavailable",
 }
+
 
 
 @dataclass

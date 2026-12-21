@@ -1,4 +1,3 @@
-
 const names = {
   hr: "HR",
   finance: "Finance",
@@ -20,6 +19,7 @@ const strategyLabels = {
   hybrid: "Hybrid routing",
   weighted_keyword: "Weighted keyword routing",
   document_scope: "Explicit document scope",
+  business_tool_planning: "Controlled business tool planning",
 };
 
 function AgentBadges({ agents = [] }) {
@@ -209,6 +209,50 @@ function HybridRoutingInsights({ info }) {
   );
 }
 
+const enterpriseLabels = {
+  business: "Business data",
+  business_only: "Business data",
+  mixed: "Business data + document RAG",
+  clarification: "Clarification required",
+  unsupported: "Unsupported business request",
+};
+
+function ToolInsights({ tools }) {
+  if (!tools.length) return null;
+  return (
+    <section className="mt-4">
+      <h3 className="font-semibold text-slate-800">Business tool execution</h3>
+      <div className="mt-2 space-y-2">
+        {tools.map((tool, index) => (
+          <div key={index} className="rounded-lg border border-slate-200 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="break-all font-semibold">{tool.tool_name || "Business tool"}</p>
+              <span className={`rounded-md px-2 py-1 font-medium ${tool.status === "success" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                {(tool.status || "unknown").replace(/_/g, " ")}
+              </span>
+            </div>
+            {tool.agent_id && <p className="mt-1">{names[tool.agent_id] || tool.agent_id} Agent</p>}
+            {Number.isFinite(tool.execution_time_ms) && (
+              <p className="mt-1 text-slate-500">Execution: {tool.execution_time_ms.toFixed(2)} ms</p>
+            )}
+            {tool.parameters && Object.keys(tool.parameters).length > 0 && (
+              <dl className="mt-2 space-y-1 text-slate-600">
+                {Object.entries(tool.parameters).map(([key, value]) => (
+                  <div key={key} className="break-words">
+                    <dt className="inline font-medium">{key}: </dt>
+                    <dd className="inline">{typeof value === "object" ? JSON.stringify(value) : String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {tool.error && <p className="mt-2 break-words text-amber-800">{typeof tool.error === "string" ? tool.error : JSON.stringify(tool.error)}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function AgentInsights({ data }) {
 
   if (!data) return null;
@@ -227,6 +271,18 @@ export default function AgentInsights({ data }) {
 
   const evidence = info.evidence || {};
   const agents = info.agents || [];
+  const tools = Array.isArray(info.tool_results) ? info.tool_results : [];
+  const agentIds = [...new Set([
+    ...(info.selected_agents || []),
+    ...(info.business_agents || []),
+    ...(info.document_agents || []),
+    ...agents.map((agent) => agent.agent_id),
+    ...tools.map((tool) => tool.agent_id),
+  ].filter(Boolean))];
+  const enterpriseMode = info.enterprise_mode;
+  const showDocumentInsights = !enterpriseMode || enterpriseMode === "knowledge"
+    || enterpriseMode === "mixed" || agents.length > 0;
+
 
   const removed =
     evidence.retrieved_count > 0
@@ -241,9 +297,19 @@ export default function AgentInsights({ data }) {
     <details className="mt-4 rounded-lg border border-slate-200 bg-white p-3 text-xs">
 
       <summary className="cursor-pointer font-semibold text-blue-700">
-        Execution insights {"\u00B7"} {agents.length} agent
-        {agents.length === 1 ? "" : "s"}
+        Execution insights {"\u00B7"} {agentIds.length} agent
+        {agentIds.length === 1 ? "" : "s"}
+        {tools.length > 0 && ` · ${tools.length} tool call${tools.length === 1 ? "" : "s"}`}
       </summary>
+
+      {enterpriseMode && (
+        <div className="mt-3">
+          <span className="rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-700">
+            {enterpriseLabels[enterpriseMode] || enterpriseMode}
+          </span>
+          <AgentBadges agents={agentIds} />
+        </div>
+      )}
 
       <p className="mt-3 font-medium text-slate-700">
         {info.reason}
@@ -267,6 +333,10 @@ export default function AgentInsights({ data }) {
         </div>
       )}
 
+      <ToolInsights tools={tools} />
+
+      {showDocumentInsights && (
+      <>
       {/* Existing agent execution insights */}
       <h3 className="mt-4 font-semibold text-slate-800">
         Agent execution
@@ -368,6 +438,8 @@ export default function AgentInsights({ data }) {
         independent mechanisms.
       </p>
 
+      </>
+      )}
     </details>
   );
 }

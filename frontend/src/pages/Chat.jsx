@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import AgentInsights from "../components/chat/AgentInsights";
+import BusinessEvidence from "../components/chat/BusinessEvidence";
 import PageHeader from "../components/common/PageHeader";
 import { chatWithKairo, getDocuments, createChatSession, getChatSessions, getChatSession, deleteChatSession } from "../services/api";
 
@@ -362,7 +363,10 @@ function Chat() {
                 </div>
 
                 {message.role === "assistant" && (
-                  <AgentInsights data={message} />
+                  <>
+                    <AgentInsights data={message} />
+                    <BusinessEvidence sources={message.orchestration?.business_sources} />
+                  </>
                 )}
 
                 {/* Supporting sources */}
@@ -374,7 +378,7 @@ function Chat() {
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 
                         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          Supporting Sources
+                          Supporting Document Sources
                         </p>
 
                         <div className="flex items-center gap-1 text-xs text-emerald-700">
@@ -512,7 +516,7 @@ function Chat() {
           <label className="mb-3 flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
             Execution mode
             <select value={executionMode} onChange={event => setExecutionMode(event.target.value)} disabled={busy} className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-              <option value="multi_agent">Multi-Agent RAG</option>
+              <option value="multi_agent">Multi-Agent Enterprise AI</option>
               <option value="standard">Standard RAG</option>
             </select>
           </label>

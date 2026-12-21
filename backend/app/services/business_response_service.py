@@ -1,0 +1,298 @@
+
+from decimal import Decimal
+
+
+def format_currency(amount_paise: int) -> str:
+    """Convert integer paise into an INR display value."""
+
+    amount = Decimal(amount_paise) / Decimal(100)
+
+    return f"₹{amount:,.2f}"
+
+
+def format_status(status: str) -> str:
+    return status.replace("_", " ").lower()
+
+
+def format_employee_profile(data: dict) -> str:
+
+    return (
+        f"{data['name']} ({data['employee_id']}) "
+        f"is designated as {data['designation']} "
+        f"in the {data['department']} department. "
+        f"Employment status: "
+        f"{format_status(data['employment_status'])}."
+    )
+
+
+def format_leave_balance(data: list) -> str:
+
+    first = data[0]
+
+    lines = [
+        f"Leave balances for {first['employee_name']} "
+        f"({first['employee_id']}) in {first['year']}:"
+    ]
+
+    for record in data:
+
+        leave_type = record["leave_type"].capitalize()
+
+        lines.append(
+            f"- {leave_type} leave: "
+            f"{record['remaining_days']} days remaining "
+            f"({record['used_days']} used out of "
+            f"{record['allocated_days']} allocated)."
+        )
+
+    return "\n".join(lines)
+
+
+def format_expense_claim(data: dict) -> str:
+
+    return (
+        f"Expense claim {data['claim_id']} "
+        f"for {data['employee_name']} "
+        f"({data['employee_id']}) is "
+        f"{format_status(data['status'])}. "
+        f"The claim amount is "
+        f"{format_currency(data['amount_paise'])} "
+        f"under the {data['category']} category. "
+        f"It was submitted on {data['submitted_at']}."
+    )
+
+
+def format_expense_summary(data: dict) -> str:
+
+    lines = [
+        f"Expense summary for {data['employee_name']} "
+        f"({data['employee_id']}):",
+
+        f"- Total claims: {data['total_claims']}",
+
+        f"- Total claimed amount: "
+        f"{format_currency(data['total_amount_paise'])}",
+    ]
+
+    for record in data["status_breakdown"]:
+
+        status = format_status(
+            record["status"]
+        ).capitalize()
+
+        lines.append(
+            f"- {status}: "
+            f"{record['claim_count']} claim(s), "
+            f"{format_currency(record['total_amount_paise'])}"
+        )
+
+    return "\n".join(lines)
+
+
+def format_support_ticket(data: dict) -> str:
+
+    return (
+        f"Support ticket {data['ticket_id']} "
+        f"({data['subject']}) is currently "
+        f"{format_status(data['status'])}. "
+        f"Priority: {format_status(data['priority'])}. "
+        f"Reported by {data['employee_name']} "
+        f"({data['employee_id']}) "
+        f"on {data['created_at']}."
+    )
+
+
+def format_purchase_order(data: dict) -> str:
+
+    return (
+        f"Purchase order {data['order_id']} "
+        f"is currently {format_status(data['status'])}. "
+        f"The supplier is {data['supplier']}, "
+        f"and the order belongs to the "
+        f"{data['department']} department. "
+        f"Order value: "
+        f"{format_currency(data['amount_paise'])}. "
+        f"Created on {data['created_at']}."
+    )
+
+
+def format_department_overview(data: list) -> str:
+
+    total_employees = sum(
+        record["employee_count"]
+        for record in data
+    )
+
+    active_employees = sum(
+        record["active_employees"]
+        for record in data
+    )
+
+    lines = [
+        "NovaTech department overview:",
+
+        f"- Total departments: {len(data)}",
+
+        f"- Total employees: {total_employees}",
+
+        f"- Active employees: {active_employees}",
+
+        "\nDepartment breakdown:",
+    ]
+
+    for record in data:
+
+        lines.append(
+            f"- {record['department']}: "
+            f"{record['employee_count']} employee(s), "
+            f"{record['active_employees']} active."
+        )
+
+    return "\n".join(lines)
+
+
+# Map each registered tool to a deterministic formatter.
+
+
+FORMATTERS = {
+    "get_employee_profile": format_employee_profile,
+    "get_leave_balance": format_leave_balance,
+    "get_expense_claim": format_expense_claim,
+    "get_employee_expense_summary": format_expense_summary,
+    "get_support_ticket": format_support_ticket,
+    "get_purchase_order": format_purchase_order,
+    "get_department_overview": format_department_overview,
+}
+
+
+def format_tool_result(result: dict) -> str:
+
+    tool_name = result["tool_name"]
+    status = result["status"]
+
+    parameters = result.get("parameters") or {}
+
+    lookup = ", ".join(
+        f"{key}: {value}"
+        for key, value in parameters.items()
+    )
+
+    lookup = lookup or "requested operation"
+
+    if status == "not_found":
+
+        return (
+            "No matching business records were found "
+            f"for {lookup}."
+        )
+
+    if status == "unavailable":
+
+        return (
+            "The enterprise database is currently "
+            f"unavailable for {lookup}. "
+            "Please try again later."
+        )
+
+    if status == "forbidden":
+
+        return (
+            "The selected agent is not authorized "
+            "to perform this business operation."
+        )
+
+    if status == "invalid_parameters":
+
+        return (
+            "The supplied business lookup parameters "
+            "are invalid. Please check the identifier "
+            "and try again."
+        )
+
+    if status != "success":
+
+        return (
+            "KAIRO could not complete the requested "
+            "business operation."
+        )
+
+    formatter = FORMATTERS.get(tool_name)
+
+    if formatter is None:
+
+        raise ValueError(
+            f"No response formatter registered for {tool_name}"
+        )
+
+    return formatter(result["data"])
+
+
+def build_business_response(
+    tool_results: list[dict],
+) -> dict:
+
+    sections = []
+    business_sources = []
+
+    for result in tool_results:
+
+        sections.append(
+            format_tool_result(result)
+        )
+
+        if result["status"] == "success":
+
+            business_sources.append({
+                "tool_name": result["tool_name"],
+                "agent_id": result["agent_id"],
+                "parameters": result["parameters"],
+                "provenance": result["provenance"],
+                "data": result["data"],
+            })
+
+    answer = "\n\n".join(sections)
+
+    if business_sources:
+
+        answer += (
+            "\n\nSource: NovaTech Enterprise Database "
+            "(synthetic demonstration data)."
+        )
+
+    return {
+        "answer": answer,
+        "business_sources": business_sources,
+        "successful_tools": len(business_sources),
+        "failed_tools": (
+            len(tool_results) - len(business_sources)
+        ),
+    }
+
+
+def combine_enterprise_responses(
+    business_response: dict,
+    document_response: dict | None = None,
+) -> dict:
+
+    answer = business_response["answer"]
+
+    sources = []
+
+    if document_response is not None:
+
+        answer = (
+            "Business records:\n\n"
+            + answer
+            + "\n\nDocument knowledge:\n\n"
+            + document_response["answer"]
+        )
+
+        sources = document_response.get("sources", [])
+
+    return {
+        "answer": answer,
+        "sources": sources,
+        "business_sources": (
+            business_response["business_sources"]
+        ),
+    }

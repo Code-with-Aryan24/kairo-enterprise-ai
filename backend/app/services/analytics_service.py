@@ -1,15 +1,14 @@
 
 import json
 import sqlite3
+import os
 
 from contextlib import closing
-
-from app.services import telemetry_service
-import os
 from dotenv import load_dotenv
 
+from app.services import telemetry_service
 
-# Start of verified, fully instrumented live executions.
+
 load_dotenv()
 
 BASELINE_START = os.getenv(
@@ -26,7 +25,15 @@ STAGES = (
 )
 
 
+ENTERPRISE_STAGES = (
+    "tool_planning",
+    "tool_execution",
+    "business_response",
+)
+
+
 def get_execution_traces():
+
     if not telemetry_service.DB_PATH.exists():
         return []
 
@@ -52,6 +59,7 @@ def get_execution_traces():
     traces = []
 
     for row in rows:
+
         trace = dict(row)
 
         trace["timings"] = json.loads(
@@ -68,6 +76,7 @@ def get_execution_traces():
 
 
 def get_analytics_summary():
+
     traces = get_execution_traces()
 
     total = len(traces)
@@ -75,6 +84,7 @@ def get_analytics_summary():
     outcomes = {}
 
     for trace in traces:
+
         outcome = trace["outcome"]
 
         outcomes[outcome] = (
@@ -82,17 +92,39 @@ def get_analytics_summary():
         )
 
     def counter_total(name):
+
         return sum(
             trace["counters"].get(name, 0)
             for trace in traces
         )
 
     def average(values):
+
         return (
             round(sum(values) / len(values), 3)
             if values
             else None
         )
+
+    def build_stage_metrics(stages):
+
+        metrics = {}
+
+        for stage in stages:
+
+            values = [
+                trace["timings"][stage]
+                for trace in traces
+                if stage in trace["timings"]
+            ]
+
+            metrics[stage] = {
+                "average_ms": average(values),
+                "total_ms": round(sum(values), 3),
+                "executions": len(values),
+            }
+
+        return metrics
 
     generated = counter_total("generated_claims")
     accepted = counter_total("accepted_claims")
@@ -100,24 +132,116 @@ def get_analytics_summary():
 
     api_attempts = counter_total("api_attempts")
 
-    stage_metrics = {}
+    # Existing document pipeline metrics.
 
-    for stage in STAGES:
+    stage_metrics = build_stage_metrics(STAGES)
 
-        values = [
-            trace["timings"][stage]
-            for trace in traces
-            if stage in trace["timings"]
-        ]
+    # Sprint 8: Enterprise execution metrics.
 
-        stage_metrics[stage] = {
-            "average_ms": average(values),
-            "total_ms": round(sum(values), 3),
-            "executions": len(values),
-        }
+    business_requests = counter_total(
+        "business_requests"
+    )
+
+    mixed_requests = counter_total(
+        "mixed_requests"
+    )
+
+    planned_tools = counter_total(
+        "planned_tool_calls"
+    )
+
+    executed_tools = counter_total(
+        "executed_tool_calls"
+    )
+
+    successful_tools = counter_total(
+        "successful_tool_calls"
+    )
+
+    failed_tools = counter_total(
+        "failed_tool_calls"
+    )
+
+    business_only_traces = [
+        trace
+        for trace in traces
+        if trace["counters"].get(
+            "business_requests", 0
+        ) > 0
+        and trace["counters"].get(
+            "mixed_requests", 0
+        ) == 0
+    ]
+
+    mixed_traces = [
+        trace
+        for trace in traces
+        if trace["counters"].get(
+            "mixed_requests", 0
+        ) > 0
+    ]
+
+    enterprise_metrics = {
+        "business_requests": business_requests,
+
+        "business_only_requests": (
+            business_requests - mixed_requests
+        ),
+
+        "mixed_requests": mixed_requests,
+
+        "rejected_business_requests": counter_total(
+            "business_requests_rejected"
+        ),
+
+        "planned_tool_calls": planned_tools,
+
+        "executed_tool_calls": executed_tools,
+
+        "successful_tool_calls": successful_tools,
+
+        "failed_tool_calls": failed_tools,
+
+        "tool_success_rate": (
+            round(
+                successful_tools / executed_tools * 100,
+                2,
+            )
+            if executed_tools
+            else None
+        ),
+
+        "partial_enterprise_answers": outcomes.get(
+            "partial_enterprise_answer", 0
+        ),
+
+        "business_unavailable": outcomes.get(
+            "business_unavailable", 0
+        ),
+
+        "business_only_average_latency_ms": average([
+            trace["total_latency_ms"]
+            for trace in business_only_traces
+        ]),
+
+        "mixed_average_latency_ms": average([
+            trace["total_latency_ms"]
+            for trace in mixed_traces
+        ]),
+
+        "business_only_api_attempts": sum(
+            trace["counters"].get("api_attempts", 0)
+            for trace in business_only_traces
+        ),
+
+        "stage_metrics": build_stage_metrics(
+            ENTERPRISE_STAGES
+        ),
+    }
 
     return {
         "baseline_start": BASELINE_START,
+
         "total_executions": total,
 
         "average_latency_ms": average([
@@ -161,7 +285,9 @@ def get_analytics_summary():
         ),
 
         "generated_claims": generated,
+
         "accepted_claims": accepted,
+
         "rejected_claims": rejected,
 
         "claim_acceptance_rate": (
@@ -171,6 +297,8 @@ def get_analytics_summary():
         ),
 
         "stage_metrics": stage_metrics,
+
+        "enterprise_metrics": enterprise_metrics,
 
         "recent_traces": traces[:10],
     }
