@@ -1,3 +1,5 @@
+import { Activity, ChevronDown } from "lucide-react";
+
 const names = {
   hr: "HR",
   finance: "Finance",
@@ -224,9 +226,9 @@ function ToolInsights({ tools }) {
       <h3 className="font-semibold text-slate-800">Business tool execution</h3>
       <div className="mt-2 space-y-2">
         {tools.map((tool, index) => (
-          <div key={index} className="rounded-lg border border-slate-200 p-3">
+          <div key={index} className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="break-all font-semibold">{tool.tool_name || "Business tool"}</p>
+              <p className="min-w-0 break-all font-semibold text-slate-800">{tool.tool_name || "Business tool"}</p>
               <span className={`rounded-md px-2 py-1 font-medium ${tool.status === "success" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
                 {(tool.status || "unknown").replace(/_/g, " ")}
               </span>
@@ -259,9 +261,9 @@ export default function AgentInsights({ data }) {
 
   if (data.execution_mode === "standard") {
     return (
-      <p className="mt-3 text-xs text-slate-500">
-        Standard RAG execution
-      </p>
+      <div className="mt-4 inline-flex items-center gap-2 rounded-md bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-600">
+        <Activity size={14} aria-hidden="true" /> Standard RAG execution
+      </div>
     );
   }
 
@@ -294,14 +296,20 @@ export default function AgentInsights({ data }) {
       : 0;
 
   return (
-    <details className="mt-4 rounded-lg border border-slate-200 bg-white p-3 text-xs">
-
-      <summary className="cursor-pointer font-semibold text-blue-700">
-        Execution insights {"\u00B7"} {agentIds.length} agent
-        {agentIds.length === 1 ? "" : "s"}
-        {tools.length > 0 && ` · ${tools.length} tool call${tools.length === 1 ? "" : "s"}`}
+    <details className="group mt-5 min-w-0 rounded-xl border border-slate-200 bg-slate-50/60 text-xs">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-3 [&::-webkit-details-marker]:hidden sm:p-4">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><Activity size={17} aria-hidden="true" /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-slate-800">Execution insights</span>
+          <span className="mt-1 block break-words text-slate-600">
+            {agentIds.length} agent{agentIds.length === 1 ? "" : "s"}
+            {tools.length > 0 && ` · ${tools.length} tool call${tools.length === 1 ? "" : "s"}`}
+            {enterpriseMode && ` · ${enterpriseLabels[enterpriseMode] || enterpriseMode}`}
+          </span>
+        </span>
+        <ChevronDown size={16} className="shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden="true" />
       </summary>
-
+      <div className="min-w-0 border-t border-slate-200 bg-white p-3 sm:p-4">
       {enterpriseMode && (
         <div className="mt-3">
           <span className="rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-700">
@@ -347,7 +355,7 @@ export default function AgentInsights({ data }) {
         {agents.map((agent) => (
           <div
             key={agent.agent_id}
-            className="rounded-lg border border-slate-200 p-3"
+            className="min-w-0 rounded-lg border border-slate-200 bg-white p-3"
           >
 
             <p className="font-semibold">
@@ -396,7 +404,7 @@ export default function AgentInsights({ data }) {
         Evidence consolidation
       </h3>
 
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
 
         {[
           ["Retrieved", evidence.retrieved_count],
@@ -413,7 +421,7 @@ export default function AgentInsights({ data }) {
               {label}
             </p>
 
-            <p className="mt-1 text-lg font-semibold">
+            <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
               {value ?? "-"}
             </p>
 
@@ -440,6 +448,7 @@ export default function AgentInsights({ data }) {
 
       </>
       )}
+      </div>
     </details>
   );
 }

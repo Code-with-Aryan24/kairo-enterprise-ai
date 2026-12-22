@@ -1,15 +1,8 @@
 function PageHeader({ title, description }) {
   return (
-    <div className="mb-8">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-        {title}
-      </h1>
-
-      {description && (
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">
-          {description}
-        </p>
-      )}
+    <div className="kairo-page-header">
+      <h1 className="kairo-page-title">{title}</h1>
+      {description && <p className="kairo-page-description">{description}</p>}
     </div>
   );
 }

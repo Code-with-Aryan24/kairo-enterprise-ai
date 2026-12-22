@@ -1,10 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import {
   Search,
-  CircleUserRound,
   Menu,
   ChevronRight,
   ArrowUpRight,
@@ -13,7 +11,7 @@ import {
 import { getSystemInfo } from "../../services/api";
 import { navigationItems } from "../../config/navigation";
 
-function Header({ onMenuClick, sidebarOpen }) {
+function Header({ onMenuClick, sidebarOpen, menuRef }) {
   const location = useLocation();
 
   const [backendStatus, setBackendStatus] =
@@ -91,10 +89,11 @@ function Header({ onMenuClick, sidebarOpen }) {
       : "bg-amber-500";
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+    <header className="kairo-header sticky top-0 z-30 flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
       {/* Current page */}
       <div className="flex min-w-0 items-center gap-3">
         <button
+          ref={menuRef}
           type="button"
           onClick={onMenuClick}
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
@@ -106,7 +105,7 @@ function Header({ onMenuClick, sidebarOpen }) {
         </button>
 
         <div className="flex min-w-0 items-center gap-2 text-sm">
-          <span className="hidden text-slate-400 lg:block">
+          <span className="hidden text-slate-500 lg:block">
             Workspace
           </span>
 
@@ -123,7 +122,7 @@ function Header({ onMenuClick, sidebarOpen }) {
 
       {/* Navigation search */}
       <div
-        className="relative order-last w-full sm:order-none sm:w-52 lg:w-64"
+        className="relative order-last w-full lg:order-none lg:ml-auto lg:max-w-xs lg:flex-1"
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) {
             setSearchOpen(false);
@@ -135,7 +134,7 @@ function Header({ onMenuClick, sidebarOpen }) {
           }
         }}
       >
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+        <div className="kairo-search flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5 transition-shadow">
           <Search size={17} className="shrink-0 text-slate-400" />
 
           <input
@@ -146,11 +145,11 @@ function Header({ onMenuClick, sidebarOpen }) {
               setSearch(event.target.value);
               setSearchOpen(true);
             }}
-            placeholder="Find a page..."
+            placeholder="Find a workspace page…"
             aria-label="Search workspace pages"
             aria-expanded={searchOpen}
-            aria-controls="navigation-search-results"
-            className="w-full min-w-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+            aria-controls={searchOpen ? "navigation-search-results" : undefined}
+            className="w-full min-w-0 bg-transparent text-sm text-slate-700 focus-visible:outline-none placeholder:text-slate-500"
           />
         </div>
 
@@ -206,7 +205,7 @@ function Header({ onMenuClick, sidebarOpen }) {
         <div
           role="status"
           title={statusLabel}
-          className="flex items-center gap-2 rounded-full border border-slate-200 px-2.5 py-1.5"
+          className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2"
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${statusColor}`}
@@ -217,22 +216,7 @@ function Header({ onMenuClick, sidebarOpen }) {
           </span>
         </div>
 
-        <div className="hidden items-center gap-2 border-l border-slate-200 pl-4 xl:flex">
-          <CircleUserRound
-            size={27}
-            className="text-slate-500"
-          />
 
-          <div>
-            <p className="text-sm font-medium text-slate-800">
-              Local Workspace
-            </p>
-
-            <p className="text-xs text-slate-400">
-              Enterprise Intelligence
-            </p>
-          </div>
-        </div>
       </div>
     </header>
   );

@@ -1,58 +1,80 @@
-
 @import "tailwindcss";
 
 :root {
-  font-family:
-    Inter, "Segoe UI", system-ui, -apple-system,
+  font-family: Inter, "Segoe UI", system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
-
-  color: #0f172a;
-  background: #f8fafc;
-
+  --kairo-canvas: #f4f6fa;
+  --kairo-surface: #ffffff;
+  --kairo-ink: #0f172a;
+  --kairo-muted: #526178;
+  --kairo-border: #e1e7ef;
+  --kairo-primary: #2563eb;
+  --kairo-primary-hover: #1d4ed8;
+  --kairo-sidebar: #0f172a;
+  --kairo-rail-width: 15.75rem;
+  --kairo-accent: #0d9488;
+  --kairo-header-height: 4.25rem;
+  color: var(--kairo-ink);
+  background: var(--kairo-canvas);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+#root { min-height: 100vh; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--kairo-primary); outline-offset: 3px; }
+::selection { background: #dbeafe; color: #1e3a8a; }
+* { scrollbar-width: thin; scrollbar-color: #94a3b8 transparent; }
 
-#root {
-  min-height: 100vh;
+.kairo-shell {
+  min-height: 100dvh;
+  background: var(--kairo-canvas);
 }
-
-button:not(:disabled) {
-  cursor: pointer;
+.kairo-sidebar {
+  width: var(--kairo-rail-width);
+  background: var(--kairo-sidebar);
+  scrollbar-color: #475569 transparent;
 }
-
-button:disabled {
-  cursor: not-allowed;
+.kairo-sidebar :focus-visible { outline-color: #93c5fd; }
+.kairo-header {
+  min-height: var(--kairo-header-height);
+  background: var(--kairo-surface);
+  border-bottom: 1px solid var(--kairo-border);
 }
-
-:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 3px;
+.kairo-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  margin-bottom: 1.5rem;
 }
-
-::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
+.kairo-page-title {
+  color: var(--kairo-ink);
+  font-size: clamp(1.5rem, 1.15rem + 0.8vw, 2rem);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  line-height: 1.2;
 }
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #94a3b8 transparent;
+.kairo-page-description {
+  color: var(--kairo-muted);
+  font-size: .875rem;
+  line-height: 1.65;
+  max-width: 68ch;
 }
-
+.kairo-primary-action {
+  background: var(--kairo-primary);
+  color: white;
+}
+.kairo-primary-action:hover { background: var(--kairo-primary-hover); }
+.kairo-search:focus-within {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

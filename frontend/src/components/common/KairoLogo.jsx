@@ -1,7 +1,6 @@
-
 function KairoLogo({ compact = false }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5">
       <svg
         viewBox="0 0 48 48"
         className="h-10 w-10 shrink-0"
@@ -12,7 +11,7 @@ function KairoLogo({ compact = false }) {
           width="48"
           height="48"
           rx="12"
-          fill="#172554"
+          fill="#1e40af"
         />
 
         <path
@@ -37,12 +36,12 @@ function KairoLogo({ compact = false }) {
 
       {!compact && (
         <div>
-          <p className="text-xl font-bold tracking-[0.2em] text-white">
+          <p className="text-xl font-semibold tracking-[0.14em] text-white">
             KAIRO
           </p>
 
-          <p className="text-[9px] font-medium uppercase tracking-[0.12em] text-slate-400">
-            Enterprise Intelligence
+          <p className="text-[10px] font-medium text-slate-300">
+            Enterprise AI
           </p>
         </div>
       )}

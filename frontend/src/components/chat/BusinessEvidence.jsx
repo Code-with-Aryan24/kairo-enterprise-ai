@@ -1,4 +1,4 @@
-import { Database } from "lucide-react";
+import { ChevronDown, Database } from "lucide-react";
 
 const labels = {
   amount_paise: "Amount (INR)",
@@ -43,7 +43,7 @@ function RecordValue({ value, field = "" }) {
         {Object.entries(value).map(([key, item]) => (
           <div key={key} className="min-w-0">
             <dt className="font-medium text-slate-500">{labelFor(key)}</dt>
-            <dd className="mt-0.5 break-words text-slate-800">
+            <dd className="mt-0.5 break-words font-medium text-slate-800">
               <RecordValue value={item} field={key} />
             </dd>
           </div>
@@ -63,9 +63,10 @@ export default function BusinessEvidence({ sources }) {
   if (!records.length) return null;
 
   return (
-    <section className="mt-4 border-t border-slate-200 pt-3">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Business evidence
+    <section className="mt-5 border-t border-slate-100 pt-4">
+      <h3 className="flex items-center gap-2 text-xs font-semibold text-slate-800">
+        <Database size={15} className="text-emerald-700" aria-hidden="true" />
+        Business evidence ({records.length})
       </h3>
       <p className="mt-1 text-xs text-slate-500">
         Structured records saved with this answer, not a live refresh.
@@ -75,11 +76,17 @@ export default function BusinessEvidence({ sources }) {
           const provenance = source.provenance || {};
           const parameters = source.parameters || provenance.lookup_parameters;
           return (
-            <details key={index} className="rounded-lg border border-emerald-200 bg-white p-3 text-xs">
-              <summary className="cursor-pointer font-semibold text-emerald-800">
-                {source.tool_name || "Business record"}
+            <details key={index} className="group rounded-lg border border-emerald-200 bg-emerald-50/40 text-xs">
+              <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-3 [&::-webkit-details-marker]:hidden">
+                <Database size={16} className="shrink-0 text-emerald-700" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block break-all font-semibold text-emerald-900">{source.tool_name || "Business record"}</span>
+                  <span className="mt-1 block break-words text-slate-600">{provenance.source || "Business object"}{provenance.synthetic === true ? " · Synthetic demo data" : ""}</span>
+                </span>
+                <ChevronDown size={15} className="shrink-0 text-emerald-800 transition group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-slate-600">
+              <div className="rounded-b-lg border-t border-emerald-100 bg-white p-3">
+              <div className="flex flex-wrap items-center gap-2 text-slate-600">
                 <Database size={14} className="shrink-0 text-emerald-700" />
                 <span>{provenance.source || "Business object"}</span>
                 {provenance.synthetic === true && (
@@ -87,7 +94,7 @@ export default function BusinessEvidence({ sources }) {
                 )}
                 {source.agent_id && <span className="uppercase">{source.agent_id} agent</span>}
               </div>
-              <div className="mt-3 rounded-md bg-slate-50 p-3">
+              <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 p-3">
                 <RecordValue value={source.data} />
               </div>
               <div className="mt-3 space-y-1 break-words text-slate-600">
@@ -105,6 +112,7 @@ export default function BusinessEvidence({ sources }) {
                   <RecordValue value={parameters} />
                 </div>
               )}
+              </div>
             </details>
           );
         })}
