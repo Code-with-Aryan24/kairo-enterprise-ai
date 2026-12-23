@@ -239,11 +239,61 @@ function ExecutionSection({ summary }) {
   );
 }
 
+function ToolSourcePanel({ sources }) {
+  if (!sources) {
+    return <EmptyState message="Source-specific tool telemetry is not available from this backend." />;
+  }
+
+  return (
+    <div className={panel}>
+      <h3 className="font-semibold text-slate-900">Enterprise data sources</h3>
+      <p className="mt-1 text-xs text-slate-500">Per-tool metrics, recorded from the source classification update onward.</p>
+      <div className="mt-4 grid gap-3 lg:grid-cols-2">
+        {[
+          ["SAP sandbox", "External OData API", sources.sap, "bg-blue-50 text-blue-800"],
+          ["Local enterprise database", "SQLite business records", sources.local, "bg-emerald-50 text-emerald-800"],
+        ].map(([label, subtitle, values, accent]) => (
+          <div key={label} className="min-w-0 rounded-xl border border-slate-200 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold text-slate-900">{label}</p>
+              <span className={`rounded-md px-2 py-1 text-xs font-medium ${accent}`}>{subtitle}</span>
+            </div>
+            <dl className="mt-4 grid grid-cols-2 gap-3">
+              {[
+                ["Tool executions", number(values?.tool_calls)],
+                ["Success rate", percentage(values?.tool_success_rate)],
+                ["Successful", number(values?.successful_tool_calls)],
+                ["Failed", number(values?.failed_tool_calls)],
+              ].map(([name, value]) => (
+                <div key={name} className="rounded-lg bg-slate-50 p-3">
+                  <dt className="text-xs text-slate-500">{name}</dt>
+                  <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+              <div className="col-span-2 rounded-lg bg-slate-50 p-3">
+                <dt className="text-xs text-slate-500">Average tool latency</dt>
+                <dd className="mt-1 text-xl font-semibold tabular-nums">{latency(values?.average_latency_ms)}</dd>
+                <p className="mt-1 text-xs text-slate-500">{number(values?.timed_tool_calls)} measured tool calls</p>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
+      {sources.unclassified_tool_calls > 0 && (
+        <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+          {number(sources.unclassified_tool_calls)} historical or unclassified tool calls are included in overall enterprise totals but cannot be attributed to SAP or the local database.
+        </p>
+      )}
+      <p className="mt-3 text-xs text-slate-500">SAP counts represent controlled tool invocations, not individual HTTP requests. Sandbox results are not production business records.</p>
+    </div>
+  );
+}
+
 function EnterpriseSection({ metrics }) {
   const stages = ["tool_planning", "tool_execution", "business_response"].map(key => [key, metrics.stage_metrics?.[key]]);
   return (
     <section className="space-y-4" aria-labelledby="enterprise-heading">
-      <SectionHeading id="enterprise-heading" title="Enterprise execution" description="Controlled business lookups and mixed document/database requests in the telemetry baseline." icon={Database} />
+      <SectionHeading id="enterprise-heading" title="Enterprise execution" description="Controlled local and SAP business lookups, and mixed evidence requests." icon={Database} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard label="Business requests" value={number(metrics.business_requests)} detail={`${number(metrics.business_only_requests)} business-only · ${number(metrics.mixed_requests)} mixed`} icon={Database} />
         <MetricCard label="Tool success rate" value={percentage(metrics.tool_success_rate)} detail={`${number(metrics.successful_tool_calls)} successful · ${number(metrics.failed_tool_calls)} failed`} icon={ShieldCheck} accent="bg-emerald-50 text-emerald-700" />
@@ -268,6 +318,7 @@ function EnterpriseSection({ metrics }) {
         </div>
         <StagePanel title="Business pipeline stages" stages={stages} />
       </div>
+      <ToolSourcePanel sources={metrics.tool_sources} />
       <p className="text-xs leading-relaxed text-slate-500">Tool success measures execution status, not answer correctness. N/A indicates no available measurement.</p>
     </section>
   );
@@ -293,7 +344,7 @@ function TraceTable({ traces }) {
         {!visible.length ? <EmptyState message={traces.length ? "No traces match these filters." : "No execution traces yet."} /> : (
           <div className="overflow-x-auto rounded-lg border border-slate-100">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs text-slate-600"><tr>{["Recorded at","Scope","Outcome","Latency","API attempts","Business tools"].map(item => <th scope="col" key={item} className="px-3 py-3 font-semibold">{item}</th>)}</tr></thead>
+              <thead className="bg-slate-50 text-xs text-slate-600"><tr>{["Recorded at","Scope","Outcome","Latency","API attempts","Business tools","SAP tools"].map(item => <th scope="col" key={item} className="px-3 py-3 font-semibold">{item}</th>)}</tr></thead>
               <tbody className="divide-y divide-slate-100">
                 {visible.map(t => <tr key={t.trace_id} className="hover:bg-slate-50">
                   <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-600" title={t.trace_id}>{timestamp(t.created_at)}</td>
@@ -302,6 +353,7 @@ function TraceTable({ traces }) {
                   <td className="whitespace-nowrap px-3 py-3 tabular-nums text-slate-700">{latency(t.total_latency_ms)}</td>
                   <td className="px-3 py-3 tabular-nums text-slate-700">{t.counters ? number(t.counters.api_attempts ?? 0) : "N/A"}</td>
                   <td className="px-3 py-3 tabular-nums text-slate-700">{t.counters?.business_requests ? number(t.counters.executed_tool_calls) : "—"}</td>
+                  <td className="px-3 py-3 tabular-nums text-slate-700">{t.counters?.sap_tool_calls != null ? number(t.counters.sap_tool_calls) : t.counters?.local_tool_calls != null && t.counters.local_tool_calls === t.counters.executed_tool_calls ? "0" : "—"}</td>
                 </tr>)}
               </tbody>
             </table>

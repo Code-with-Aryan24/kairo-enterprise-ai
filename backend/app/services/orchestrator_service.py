@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 
 from app.agents import (
@@ -250,6 +249,7 @@ def execute_multi_agent(
     from app.services.tool_execution_service import (
         execute_tool,
     )
+    from app.tools.registry import get_tool
 
     from app.services.business_response_service import (
         build_business_response,
@@ -260,6 +260,7 @@ def execute_multi_agent(
         increment_counter,
         measure_stage,
         set_outcome,
+        record_business_tool_execution,
     )
 
     # Validate request before selecting execution path.
@@ -351,6 +352,15 @@ def execute_multi_agent(
             )
             for call in business_plan.calls
         ]
+
+    # Classify each executed tool by the immutable registry, not agent ID.
+    for result in tool_results:
+        definition = get_tool(result["tool_name"])
+        source_system = definition.source_system if definition is not None else None
+        result["source_system"] = source_system
+        record_business_tool_execution(
+            source_system, result["status"], result.get("execution_time_ms")
+        )
 
     business_agents = list(dict.fromkeys(
         call.agent_id
@@ -471,6 +481,7 @@ def execute_multi_agent(
             {
                 "agent_id": result["agent_id"],
                 "tool_name": result["tool_name"],
+                **({"source_system": "sap_sandbox"} if result.get("source_system") == "sap_sandbox" else {}),
                 "parameters": result["parameters"],
                 "status": result["status"],
                 "error": result["error"],

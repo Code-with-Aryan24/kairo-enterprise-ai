@@ -233,6 +233,12 @@ function ToolInsights({ tools }) {
                 {(tool.status || "unknown").replace(/_/g, " ")}
               </span>
             </div>
+            {(tool.source_system === "sap_sandbox"
+              || ["get_sap_business_partner", "list_sap_business_partners"].includes(tool.tool_name)) && (
+              <p className="mt-2 inline-flex rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-800">
+                SAP sandbox · OData V2
+              </p>
+            )}
             {tool.agent_id && <p className="mt-1">{names[tool.agent_id] || tool.agent_id} Agent</p>}
             {Number.isFinite(tool.execution_time_ms) && (
               <p className="mt-1 text-slate-500">Execution: {tool.execution_time_ms.toFixed(2)} ms</p>

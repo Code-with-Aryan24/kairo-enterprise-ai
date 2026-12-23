@@ -1,4 +1,3 @@
-
 import json
 import sqlite3
 import os
@@ -181,7 +180,39 @@ def get_analytics_summary():
         ) > 0
     ]
 
+    def source_metrics(prefix):
+        calls = counter_total(f"{prefix}_tool_calls")
+        successful = counter_total(f"{prefix}_successful_tool_calls")
+        failed = counter_total(f"{prefix}_failed_tool_calls")
+        timed = counter_total(f"{prefix}_timed_tool_calls")
+        duration = sum(
+            trace["timings"].get(f"{prefix}_tool_execution", 0)
+            for trace in traces
+        )
+        return {
+            "tool_calls": calls,
+            "successful_tool_calls": successful,
+            "failed_tool_calls": failed,
+            "tool_success_rate": (
+                round(successful / calls * 100, 2) if calls else None
+            ),
+            "average_latency_ms": round(duration / timed, 3) if timed else None,
+            "timed_tool_calls": timed,
+        }
+
+    sap_metrics = source_metrics("sap")
+    local_metrics = source_metrics("local")
+
     enterprise_metrics = {
+        "tool_sources": {
+            "sap": sap_metrics,
+            "local": local_metrics,
+            # Existing historical traces did not distinguish source systems.
+            "unclassified_tool_calls": max(
+                0, executed_tools - sap_metrics["tool_calls"] - local_metrics["tool_calls"]
+            ),
+        },
+
         "business_requests": business_requests,
 
         "business_only_requests": (

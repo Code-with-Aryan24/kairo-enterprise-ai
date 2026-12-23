@@ -1,4 +1,4 @@
-import { ChevronDown, Database } from "lucide-react";
+import { ChevronDown, Database, Globe } from "lucide-react";
 
 const labels = {
   amount_paise: "Amount (INR)",
@@ -6,6 +6,9 @@ const labels = {
   claim_id: "Claim ID",
   ticket_id: "Ticket ID",
   purchase_order_id: "Purchase order ID",
+  business_partner_id: "Business partner ID",
+  supplier_id: "Supplier ID",
+  customer_id: "Customer ID",
 };
 
 function labelFor(key) {
@@ -15,7 +18,7 @@ function labelFor(key) {
 }
 
 function displayValue(value, field) {
-  if (value == null) return "Not available";
+  if (value == null || value === "") return "Not available";
   if (typeof value === "number" && field.endsWith("_paise")) {
     return new Intl.NumberFormat("en-IN", {
       style: "currency", currency: "INR",
@@ -75,21 +78,30 @@ export default function BusinessEvidence({ sources }) {
         {records.map((source, index) => {
           const provenance = source.provenance || {};
           const parameters = source.parameters || provenance.lookup_parameters;
+          const isSap = provenance.source_system === "sap_sandbox";
+          const SourceIcon = isSap ? Globe : Database;
+          const sourceLabel = provenance.source || "Business object";
+          const toolLabel = isSap
+            ? (source.tool_name === "list_sap_business_partners" ? "SAP business partners" : "SAP business partner")
+            : (source.tool_name || "Business record");
+          const tint = isSap ? "border-blue-200 bg-blue-50/50" : "border-emerald-200 bg-emerald-50/40";
+          const iconColor = isSap ? "text-blue-700" : "text-emerald-700";
           return (
-            <details key={index} className="group rounded-lg border border-emerald-200 bg-emerald-50/40 text-xs">
+            <details key={index} className={`group rounded-lg border text-xs ${tint}`}>
               <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-3 [&::-webkit-details-marker]:hidden">
-                <Database size={16} className="shrink-0 text-emerald-700" aria-hidden="true" />
+                <SourceIcon size={16} className={`shrink-0 ${iconColor}`} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block break-all font-semibold text-emerald-900">{source.tool_name || "Business record"}</span>
-                  <span className="mt-1 block break-words text-slate-600">{provenance.source || "Business object"}{provenance.synthetic === true ? " · Synthetic demo data" : ""}</span>
+                  <span className="block break-words font-semibold text-slate-900">{toolLabel}</span>
+                  <span className="mt-1 block break-words text-slate-600">{sourceLabel}{isSap ? " · Sandbox" : provenance.synthetic === true ? " · Synthetic demo data" : ""}</span>
                 </span>
-                <ChevronDown size={15} className="shrink-0 text-emerald-800 transition group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown size={15} className="shrink-0 text-slate-600 transition group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="rounded-b-lg border-t border-emerald-100 bg-white p-3">
+              <div className="rounded-b-lg border-t border-slate-200 bg-white p-3">
               <div className="flex flex-wrap items-center gap-2 text-slate-600">
-                <Database size={14} className="shrink-0 text-emerald-700" />
-                <span>{provenance.source || "Business object"}</span>
-                {provenance.synthetic === true && (
+                <SourceIcon size={14} className={`shrink-0 ${iconColor}`} aria-hidden="true" />
+                <span>{sourceLabel}</span>
+                {isSap && <span className="rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-800">External API · Sandbox</span>}
+                {!isSap && provenance.synthetic === true && (
                   <span className="rounded-md bg-amber-50 px-2 py-1 font-medium text-amber-800">Synthetic demo data</span>
                 )}
                 {source.agent_id && <span className="uppercase">{source.agent_id} agent</span>}
@@ -98,6 +110,10 @@ export default function BusinessEvidence({ sources }) {
                 <RecordValue value={source.data} />
               </div>
               <div className="mt-3 space-y-1 break-words text-slate-600">
+                {isSap && <p className="font-medium text-blue-800">Sandbox demonstration records, not production SAP data.</p>}
+                {isSap && provenance.protocol && <p>Protocol: {provenance.protocol}</p>}
+                {isSap && provenance.api && <p>API: {provenance.api}</p>}
+                {isSap && provenance.entity && <p>Entity: {provenance.entity}</p>}
                 {provenance.database && <p>Database: {provenance.database}</p>}
                 {Array.isArray(provenance.tables) && provenance.tables.length > 0 && (
                   <p>Tables: {provenance.tables.join(", ")}</p>

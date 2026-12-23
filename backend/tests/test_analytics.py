@@ -134,3 +134,123 @@ def test_analytics_api_failure(client, monkeypatch):
     response = client.get('/api/analytics/summary')
     assert response.status_code == 503
     assert response.json() == {'detail': 'Analytics data is temporarily unavailable.'}
+
+
+# Sprint 10.5: Source-aware enterprise telemetry.
+
+
+def test_tool_source_metrics_empty():
+    sources = analytics.get_analytics_summary()["enterprise_metrics"]["tool_sources"]
+    for name in ("sap", "local"):
+        assert sources[name] == {
+            "tool_calls": 0,
+            "successful_tool_calls": 0,
+            "failed_tool_calls": 0,
+            "tool_success_rate": None,
+            "average_latency_ms": None,
+            "timed_tool_calls": 0,
+        }
+    assert sources["unclassified_tool_calls"] == 0
+
+
+def test_historical_tools_remain_unclassified():
+    seed_trace(1, counters={
+        "executed_tool_calls": 3,
+        "successful_tool_calls": 3,
+    })
+    metrics = analytics.get_analytics_summary()["enterprise_metrics"]
+    assert metrics["executed_tool_calls"] == 3
+    assert metrics["tool_sources"]["sap"]["tool_calls"] == 0
+    assert metrics["tool_sources"]["local"]["tool_calls"] == 0
+    assert metrics["tool_sources"]["unclassified_tool_calls"] == 3
+
+
+def test_source_latency_weighted_by_tool_calls():
+    seed_trace(1, timings={
+        "sap_tool_execution": 300,
+        "local_tool_execution": 10,
+    }, counters={
+        "executed_tool_calls": 3,
+        "sap_tool_calls": 2,
+        "sap_successful_tool_calls": 1,
+        "sap_failed_tool_calls": 1,
+        "sap_timed_tool_calls": 2,
+        "local_tool_calls": 1,
+        "local_successful_tool_calls": 1,
+        "local_timed_tool_calls": 1,
+    })
+    seed_trace(2, timings={"sap_tool_execution": 600}, counters={
+        "executed_tool_calls": 1,
+        "sap_tool_calls": 1,
+        "sap_successful_tool_calls": 1,
+        "sap_timed_tool_calls": 1,
+    })
+    sources = analytics.get_analytics_summary()["enterprise_metrics"]["tool_sources"]
+    assert sources["sap"]["tool_calls"] == 3
+    assert sources["sap"]["successful_tool_calls"] == 2
+    assert sources["sap"]["failed_tool_calls"] == 1
+    assert sources["sap"]["tool_success_rate"] == 66.67
+    assert sources["sap"]["average_latency_ms"] == 300
+    assert sources["local"]["average_latency_ms"] == 10
+    assert sources["unclassified_tool_calls"] == 0
+
+
+def test_record_source_metrics_and_invalid_duration():
+    with telemetry.execution_trace() as trace:
+        telemetry.record_business_tool_execution("sap_sandbox", "success", 100)
+        telemetry.record_business_tool_execution("sap_sandbox", "unavailable", 50)
+        telemetry.record_business_tool_execution("local", "success", None)
+        telemetry.record_business_tool_execution("unknown", "success", 99)
+        telemetry.increment_counter("executed_tool_calls", 4)
+        assert trace.counters["sap_tool_calls"] == 2
+        assert trace.counters["sap_failed_tool_calls"] == 1
+        assert trace.counters["local_tool_calls"] == 1
+        assert "local_timed_tool_calls" not in trace.counters
+    sources = analytics.get_analytics_summary()["enterprise_metrics"]["tool_sources"]
+    assert sources["sap"]["average_latency_ms"] == 75
+    assert sources["local"]["average_latency_ms"] is None
+    assert sources["unclassified_tool_calls"] == 1
+
+
+def test_source_metrics_api_contract(client):
+    seed_trace(1, counters={"executed_tool_calls": 1, "sap_tool_calls": 1,
+                           "sap_successful_tool_calls": 1})
+    response = client.get("/api/analytics/summary")
+    assert response.status_code == 200
+    sources = response.json()["enterprise_metrics"]["tool_sources"]
+    assert sources["sap"]["tool_calls"] == 1
+    assert sources["sap"]["tool_success_rate"] == 100.0
+    assert sources["sap"]["average_latency_ms"] is None
+
+
+def test_orchestrator_records_sap_and_local_separately(monkeypatch):
+    from app.services import orchestrator_service, tool_execution_service
+
+    def fake_tool(agent_id, tool_name, parameters):
+        return {
+            "agent_id": agent_id,
+            "tool_name": tool_name,
+            "parameters": parameters,
+            "status": "unavailable",
+            "data": None,
+            "provenance": None,
+            "error": "Test provider unavailable.",
+            "execution_time_ms": 100 if tool_name.startswith("get_sap_") else 5,
+        }
+
+    monkeypatch.setattr(tool_execution_service, "execute_tool", fake_tool)
+
+    with telemetry.execution_trace() as trace:
+        response = orchestrator_service.execute_multi_agent(
+            "Show SAP partner 202 and purchase order PO-1001"
+        )
+        assert trace.counters["sap_tool_calls"] == 1
+        assert trace.counters["local_tool_calls"] == 1
+        assert trace.counters["sap_failed_tool_calls"] == 1
+        assert trace.counters["local_failed_tool_calls"] == 1
+        assert trace.timings["sap_tool_execution"] == 100
+        assert trace.timings["local_tool_execution"] == 5
+        assert trace.outcome == "business_unavailable"
+        tools = response["orchestration"]["tool_results"]
+        assert tools[0]["source_system"] == "sap_sandbox"
+        assert tools[1]["tool_name"] == "get_purchase_order"

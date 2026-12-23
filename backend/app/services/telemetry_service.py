@@ -1,6 +1,6 @@
-
 import json
 import logging
+import math
 import sqlite3
 
 from contextlib import contextmanager, closing
@@ -31,6 +31,8 @@ ALLOWED_STAGES = {
     "tool_planning",
     "tool_execution",
     "business_response",
+    "sap_tool_execution",
+    "local_tool_execution",
 }
 
 
@@ -64,6 +66,14 @@ ALLOWED_COUNTERS = {
     "executed_tool_calls",
     "successful_tool_calls",
     "failed_tool_calls",
+    "sap_tool_calls",
+    "sap_successful_tool_calls",
+    "sap_failed_tool_calls",
+    "sap_timed_tool_calls",
+    "local_tool_calls",
+    "local_successful_tool_calls",
+    "local_failed_tool_calls",
+    "local_timed_tool_calls",
 }
 
 
@@ -163,6 +173,28 @@ def increment_counter(name: str, amount: int = 1):
     trace.counters[name] = (
         trace.counters.get(name, 0) + amount
     )
+
+
+def record_business_tool_execution(source_system, status, execution_time_ms):
+    """Record a classified tool invocation, not a provider HTTP request."""
+    trace = get_current_trace()
+    prefix = {"sap_sandbox": "sap", "local": "local"}.get(source_system)
+
+    if trace is None or prefix is None:
+        return
+
+    increment_counter(f"{prefix}_tool_calls")
+    outcome = "successful" if status == "success" else "failed"
+    increment_counter(f"{prefix}_{outcome}_tool_calls")
+
+    if (
+        type(execution_time_ms) in (int, float)
+        and math.isfinite(execution_time_ms)
+        and execution_time_ms >= 0
+    ):
+        increment_counter(f"{prefix}_timed_tool_calls")
+        stage = f"{prefix}_tool_execution"
+        trace.timings[stage] = trace.timings.get(stage, 0.0) + execution_time_ms
 
 
 def set_outcome(outcome: str):

@@ -378,7 +378,7 @@ def test_registered_tools():
 
     tools = list_tools()
 
-    assert len(tools) == 7
+    assert len(tools) == 9
 
     assert all(
         tool["read_only"]
@@ -392,7 +392,7 @@ def test_agent_tool_permissions():
         "hr": 2,
         "finance": 2,
         "it": 1,
-        "sap": 1,
+        "sap": 3,
         "general": 1,
         "unknown": 0,
     }
