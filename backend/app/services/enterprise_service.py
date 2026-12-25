@@ -1,30 +1,14 @@
-
-from app.database.enterprise_db import (
-    get_connection,
-    get_database_summary,
-)
+from app.database.enterprise_runtime import fetch, get_database_summary
 
 
 def fetch_one(sql, parameters=()):
     """Execute a predefined query and return one record."""
-
-    with get_connection() as connection:
-        row = connection.execute(
-            sql, parameters
-        ).fetchone()
-
-        return dict(row) if row is not None else None
+    return fetch(sql, parameters, one=True)
 
 
 def fetch_all(sql, parameters=()):
     """Execute a predefined query and return multiple records."""
-
-    with get_connection() as connection:
-        rows = connection.execute(
-            sql, parameters
-        ).fetchall()
-
-        return [dict(row) for row in rows]
+    return fetch(sql, parameters)
 
 
 # HR BUSINESS OBJECTS

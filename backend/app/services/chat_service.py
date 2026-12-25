@@ -1,10 +1,12 @@
-
 import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+
+from app.database import chat_postgres
+from app.database import persistence_runtime as runtime
 
 
 DB_PATH = Path("storage/chat_history.db")
@@ -39,6 +41,9 @@ def get_connection():
 
 
 def initialize_database():
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.initialize_database()
+
     with get_connection() as connection:
         connection.executescript(
             """
@@ -102,6 +107,9 @@ def initialize_database():
 
 
 def create_session(document_id=None):
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.create_session(str(uuid4()), utc_now(), document_id)
+
     initialize_database()
 
     session_id = str(uuid4())
@@ -129,6 +137,9 @@ def create_session(document_id=None):
 
 
 def list_sessions():
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.list_sessions()
+
     initialize_database()
 
     with get_connection() as connection:
@@ -150,6 +161,9 @@ def list_sessions():
 
 
 def get_session(session_id):
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.get_session(session_id)
+
     initialize_database()
 
     with get_connection() as connection:
@@ -221,6 +235,12 @@ def save_exchange(
     execution_mode=None,
     orchestration=None,
 ):
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.save_exchange(
+            session_id, query, answer, sources, document_id, scope_label,
+            execution_mode, orchestration, utc_now=utc_now, build_title=build_title,
+        )
+
     initialize_database()
 
     timestamp = utc_now()
@@ -328,6 +348,9 @@ def save_exchange(
 
 
 def delete_session(session_id):
+    if runtime.selected_backend("chat") == "postgresql":
+        return chat_postgres.delete_session(session_id)
+
     initialize_database()
 
     with get_connection() as connection:

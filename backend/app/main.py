@@ -1,5 +1,8 @@
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from app.database.enterprise_runtime import EnterpriseDatabaseError
+from app.database.knowledge_runtime import KnowledgeDatabaseError
+from app.database.persistence_runtime import PersistenceDatabaseError
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.documents import router as documents_router
@@ -16,6 +19,30 @@ app = FastAPI(
     description="The Right Intelligence. At The Right Time.",
     version="0.1.0"
 )
+
+
+@app.exception_handler(EnterpriseDatabaseError)
+async def enterprise_database_unavailable(request: Request, exc: EnterpriseDatabaseError):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Enterprise database is currently unavailable."},
+    )
+
+
+@app.exception_handler(KnowledgeDatabaseError)
+async def knowledge_database_unavailable(request: Request, exc: KnowledgeDatabaseError):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Knowledge database is currently unavailable."},
+    )
+
+
+@app.exception_handler(PersistenceDatabaseError)
+async def persistence_database_unavailable(request: Request, exc: PersistenceDatabaseError):
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "Persistence database is currently unavailable."},
+    )
 
 
 # Allow React frontend to access the backend

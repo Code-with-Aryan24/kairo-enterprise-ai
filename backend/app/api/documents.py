@@ -1,4 +1,3 @@
-
 import hashlib
 import json
 import logging
@@ -16,6 +15,8 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, field_validator
 
 from app.services.document_service import process_document
+from app.database.knowledge_runtime import (selected_backend as knowledge_backend, storage_backend, KnowledgeDatabaseError)
+from app.database import knowledge_store
 
 from app.services.document_classification_service import (
     suggest_document_domains,
@@ -56,7 +57,20 @@ for directory in (
 # Registry management
 # --------------------------------------------------
 
+def require_mutable_knowledge():
+    """Prevent JSON changes while PostgreSQL is the retrieval snapshot."""
+    if knowledge_backend() == "postgresql" and storage_backend() != "postgresql":
+        raise HTTPException(
+            status_code=409,
+            detail="Document changes are paused during PostgreSQL knowledge cutover.",
+        )
+
+
 def load_registry():
+
+    if storage_backend() == "postgresql":
+        knowledge_backend()  # fail closed if retrieval mode is incompatible
+        return knowledge_store.load_registry()
 
     if not REGISTRY_FILE.exists():
         return []
@@ -88,6 +102,9 @@ def load_registry():
 
 
 def save_registry(documents):
+
+    if storage_backend() == "postgresql":
+        raise KnowledgeDatabaseError("JSON registry is read-only after PostgreSQL cutover.")
 
     REGISTRY_FILE.parent.mkdir(
         parents=True,
@@ -210,10 +227,13 @@ def describe(doc):
 
     result = dict(doc)
 
-    result["indexed"] = (
-        document_paths(doc)[0].is_file()
-        and bool(doc.get("chunk_count", 0))
-    )
+    if storage_backend() == "postgresql":
+        result["indexed"] = bool(doc.get("indexed", False))
+    else:
+        result["indexed"] = (
+            document_paths(doc)[0].is_file()
+            and bool(doc.get("chunk_count", 0))
+        )
 
     result.setdefault("page_count", None)
     result.setdefault("uploaded_at", None)
@@ -234,7 +254,9 @@ def ingest(filename, contents):
     ).hexdigest()
 
     with LOCK:
+        require_mutable_knowledge()
 
+        pg_mode = storage_backend() == "postgresql"
         documents = load_registry()
 
         # Prevent duplicate PDF uploads.
@@ -296,6 +318,7 @@ def ingest(filename, contents):
             CHUNKS_DIR / f".{document_id}.tmp"
         )
 
+        pg_write_attempted = False
         try:
 
             # Stage 1: Store original PDF.
@@ -350,10 +373,11 @@ def ingest(filename, contents):
                 ],
             }
 
-            temp_chunk.write_text(
-                json.dumps(chunk_data, indent=2),
-                encoding="utf-8",
-            )
+            if not pg_mode:
+                temp_chunk.write_text(
+                    json.dumps(chunk_data, indent=2),
+                    encoding="utf-8",
+                )
 
             # Stage 5: Prepare document metadata.
             document = {
@@ -384,24 +408,26 @@ def ingest(filename, contents):
                 classify_document_safely(embeddings)
             )
 
-            # Stage 7: Commit chunk file.
-            # This operation must execute only once.
-            os.replace(temp_chunk, chunk_file)
-
-            # Stage 8: Save document registry.
-            save_registry(
-                documents + [document]
-            )
+            if pg_mode:
+                # SQL commits metadata and all vectors together. No JSON writes.
+                pg_write_attempted = True
+                document = knowledge_store.insert_document(document, chunk_data)
+            else:
+                os.replace(temp_chunk, chunk_file)
+                save_registry(documents + [document])
 
         except Exception as exc:
 
-            # Roll back incomplete ingestion.
-            for path in (
-                temp_chunk,
-                chunk_file,
-                processed,
-                original,
-            ):
+            # A lost connection during COMMIT can leave the outcome uncertain.
+            # Preserve the PDF and extracted text until reconciled in that case.
+            if pg_write_attempted and not isinstance(exc, (knowledge_store.DuplicateDocument, ValueError)):
+                logger.warning("PostgreSQL upload outcome requires verification: %s", document_id)
+                raise KnowledgeDatabaseError(
+                    "Document write failed; verify the document list before retrying."
+                ) from None
+
+            paths = (processed, original) if pg_mode else (temp_chunk, chunk_file, processed, original)
+            for path in paths:
                 try:
                     path.unlink(missing_ok=True)
 
@@ -411,6 +437,9 @@ def ingest(filename, contents):
                         "Upload cleanup failed for document %s",
                         document_id,
                     )
+
+            if isinstance(exc, knowledge_store.DuplicateDocument):
+                raise HTTPException(status_code=409, detail="An identical PDF is already registered.") from None
 
             if isinstance(
                 exc,
@@ -538,6 +567,7 @@ def get_document(document_id: str):
 def delete_document(document_id: str):
 
     with LOCK:
+        require_mutable_knowledge()
 
         documents = load_registry()
 
@@ -576,6 +606,20 @@ def delete_document(document_id: str):
                     "with another record."
                 ),
             )
+
+        if storage_backend() == "postgresql":
+            # Never remove original files until authoritative SQL deletion commits.
+            if not knowledge_store.delete_document(document_id):
+                raise HTTPException(status_code=404, detail="Document not found.")
+            cleanup_pending = False
+            # Preserve legacy JSON chunks as a migration snapshot. PDF/text are live files.
+            for path in paths[1:]:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    cleanup_pending = True
+                    logger.error("PostgreSQL deletion cleanup pending for %s", document_id)
+            return {"document_id": document_id, "deleted": True, "cleanup_pending": cleanup_pending}
 
         moved = []
 
@@ -682,6 +726,7 @@ def update_document_domains(
 ):
 
     with LOCK:
+        require_mutable_knowledge()
 
         documents = load_registry()
 
@@ -693,8 +738,12 @@ def update_document_domains(
                 # used for domain-aware retrieval.
                 document["domains"] = request.domains
 
+                if storage_backend() == "postgresql":
+                    updated = knowledge_store.update_metadata(document_id, "domains", request.domains)
+                    if updated is None:
+                        raise HTTPException(status_code=404, detail="Document not found.")
+                    return describe(updated)
                 save_registry(documents)
-
                 return describe(document)
 
         raise HTTPException(
@@ -713,6 +762,7 @@ def classify_existing_document(
 ):
 
     with LOCK:
+        require_mutable_knowledge()
 
         documents = load_registry()
 
@@ -730,6 +780,20 @@ def classify_existing_document(
                 status_code=404,
                 detail="Document not found.",
             )
+
+        if storage_backend() == "postgresql":
+            if not document.get("indexed"):
+                raise HTTPException(status_code=409, detail="Document is not indexed.")
+            embeddings = knowledge_store.load_embeddings(document_id)
+            if not embeddings:
+                raise HTTPException(status_code=409, detail="Document is not indexed.")
+            classification = classify_document_safely(embeddings)
+            if classification["status"] != "completed":
+                raise HTTPException(status_code=503, detail="Document classification unavailable.")
+            updated = knowledge_store.update_metadata(document_id, "classification", classification)
+            if updated is None:
+                raise HTTPException(status_code=404, detail="Document not found.")
+            return describe(updated)
 
         chunk_path = document_paths(document)[0]
 

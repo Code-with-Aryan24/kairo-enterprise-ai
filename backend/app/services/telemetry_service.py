@@ -11,6 +11,8 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from app.database import persistence_runtime as runtime
+
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +121,11 @@ _current_trace: ContextVar[ExecutionTrace | None] = (
 
 
 def initialize_database():
+    if runtime.selected_backend("telemetry") == "postgresql":
+        with runtime.postgres_connection("telemetry", read_only=True) as connection:
+            connection.execute("SELECT 1 FROM telemetry.execution_traces LIMIT 0")
+        return
+
     DB_PATH.parent.mkdir(
         parents=True,
         exist_ok=True,
@@ -241,6 +248,24 @@ def save_trace(trace: ExecutionTrace):
         name: round(value, 3)
         for name, value in trace.timings.items()
     }
+
+    if runtime.selected_backend("telemetry") == "postgresql":
+        with runtime.postgres_connection("telemetry") as connection:
+            connection.execute(
+                """
+                INSERT INTO telemetry.execution_traces (
+                    trace_id, created_at, scope, top_k, outcome,
+                    total_latency_ms, timings_json, counters_json, error_type
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    trace.trace_id, trace.created_at, trace.scope, trace.top_k,
+                    trace.outcome, total_latency_ms, runtime.jsonb(timings),
+                    runtime.jsonb(trace.counters), trace.error_type,
+                ),
+            )
+        return
 
     initialize_database()
 

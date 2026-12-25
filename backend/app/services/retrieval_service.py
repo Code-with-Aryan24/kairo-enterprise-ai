@@ -9,6 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from app.services.embedding_service import embed_text
+from app.database import knowledge_runtime
 from app.services.telemetry_service import increment_counter, measure_stage
 
 
@@ -284,7 +285,7 @@ MONTH_PATTERN = (
 )
 
 DATE_RANGE_PATTERN = re.compile(
-    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“]\s*"
+    rf"\b(?:{MONTH_PATTERN})\s+\d{{4}}\s*[-ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ]\s*"
     rf"(?:(?:{MONTH_PATTERN})\s+\d{{4}}|Present|Current)\b",
     re.IGNORECASE,
 )
@@ -406,7 +407,13 @@ def _retrieve_single(
     ):
         raise ValueError("Query embedding is empty or invalid.")
 
-    chunks = load_chunks()
+    postgres_mode = knowledge_runtime.selected_backend() == "postgresql"
+    if postgres_mode:
+        chunks = knowledge_runtime.load_scored_chunks(
+            query_vector, document_id=document_id, document_ids=document_ids
+        )
+    else:
+        chunks = load_chunks()
     idf_weights = build_idf_weights(chunks)
 
     # Restrict candidates before scoring and evidence expansion.
@@ -419,10 +426,15 @@ def _retrieve_single(
     scored_chunks = []
 
     for chunk in chunks:
-        semantic_score = cosine_similarity(
-            query_vector,
-            chunk["embedding"],
-        )
+        if postgres_mode:
+            semantic_score = chunk["semantic_score"]
+            if semantic_score is None:
+                raise knowledge_runtime.KnowledgeDatabaseError("Missing scoped cosine score.")
+        else:
+            semantic_score = cosine_similarity(
+                query_vector,
+                chunk["embedding"],
+            )
 
         lexical_score = keyword_score(
             query,

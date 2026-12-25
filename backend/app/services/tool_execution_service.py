@@ -7,6 +7,7 @@ from time import perf_counter
 from pydantic import ValidationError
 
 from app.tools.registry import get_tool
+from app.database.enterprise_runtime import EnterpriseDatabaseError, database_provenance
 from app.services.sap_connector_service import SAPConnectorError
 
 
@@ -59,9 +60,15 @@ def execute_tool(agent_id: str, tool_name: str, parameters: dict):
     # Execute only the predefined, read-only business operation.
     try:
         data = tool.handler(**validated_parameters)
+        local_provenance = (
+            database_provenance() if tool.source_system != "sap_sandbox" else {}
+        )
     except SAPConnectorError:
         logger.warning("SAP sandbox operation failed: %s", tool_name)
         return finish("unavailable", "SAP sandbox operation failed.")
+    except EnterpriseDatabaseError:
+        logger.warning("Enterprise PostgreSQL lookup failed: %s", tool_name)
+        return finish("unavailable", "Enterprise database operation failed.")
     except sqlite3.Error:
         logger.exception("Enterprise database operation failed: %s", tool_name)
         return finish("unavailable", "Enterprise database operation failed.")
@@ -94,7 +101,7 @@ def execute_tool(agent_id: str, tool_name: str, parameters: dict):
         result["provenance"] = {
             "source_type": "business_object",
             "source": "NovaTech Enterprise Database",
-            "database": "enterprise.db",
+            **local_provenance,
             "synthetic": True,
             "tables": list(tool.source_tables),
             "lookup_parameters": validated_parameters,

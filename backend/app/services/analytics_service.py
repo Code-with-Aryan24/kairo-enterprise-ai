@@ -6,6 +6,7 @@ from contextlib import closing
 from dotenv import load_dotenv
 
 from app.services import telemetry_service
+from app.database import persistence_runtime as runtime
 
 
 load_dotenv()
@@ -33,6 +34,26 @@ ENTERPRISE_STAGES = (
 
 def get_execution_traces():
 
+    if runtime.selected_backend("telemetry") == "postgresql":
+        with runtime.postgres_connection("telemetry", read_only=True) as connection:
+            rows = connection.execute(
+                """
+                SELECT *
+                FROM telemetry.execution_traces
+                WHERE created_at >= %s
+                ORDER BY created_at DESC, trace_id ASC
+                """,
+                (BASELINE_START,),
+            ).fetchall()
+
+        traces = []
+        for row in rows:
+            trace = dict(row)
+            trace["timings"] = trace.pop("timings_json")
+            trace["counters"] = trace.pop("counters_json")
+            traces.append(trace)
+        return traces
+
     if not telemetry_service.DB_PATH.exists():
         return []
 
@@ -50,7 +71,7 @@ def get_execution_traces():
             SELECT *
             FROM execution_traces
             WHERE created_at >= ?
-            ORDER BY created_at DESC
+            ORDER BY created_at DESC, trace_id ASC
             """,
             (BASELINE_START,),
         ).fetchall()
